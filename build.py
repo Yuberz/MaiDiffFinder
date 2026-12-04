@@ -12,7 +12,7 @@ The English titles are unofficial. Kana-only titles without a romaji entry get o
 Titles missing from translations.txt are appended on build (romaji pre-filled for kana-only
 titles); fill in the English column and rebuild.
 
-Output (in ./dist):
+Output (next to build.py, overwriting any existing files):
     index.html    the page, with the slim song data inlined
     jackets.webp  one sprite sheet holding every jacket as a small thumbnail
 
@@ -72,6 +72,8 @@ def load_translations(path: Path):
         parts = [p.strip() for p in line.split("||")]
         if len(parts) != 3:
             sys.exit(f"translations.txt line {n}: expected 'title || romaji || english'")
+        if not parts[0]:               # blank title: stale placeholder row, ignore it
+            continue
         # A title may appear on several lines; later non-empty fields fill in or replace earlier ones.
         old = rows.get(parts[0], ("", ""))
         rows[parts[0]] = (parts[1] or old[0], parts[2] or old[1])
@@ -125,6 +127,8 @@ def load_region(path: Path, region: str, translations):
         if s.get("lev_utage"):           # utage (party) charts have no normal levels
             continue
         if s.get("deleted_date"):        # removed from the game
+            continue
+        if not s.get("title", "").strip():   # otoge-db placeholder row with a blank title
             continue
         if region == "intl" and s.get("intl") != "1":
             continue                     # not released on the international version
@@ -210,8 +214,7 @@ def main():
         "regions": regions,
     }
 
-    dist = HERE / "dist"
-    dist.mkdir(exist_ok=True)
+    dist = HERE                        # write straight into the repo root, overwriting
     sheet.save(dist / "jackets.webp", "WEBP", quality=WEBP_QUALITY, method=6)
 
     template = (HERE / "template.html").read_text(encoding="utf-8")

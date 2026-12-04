@@ -854,7 +854,7 @@ maimaiちゃんのテーマ || || maimai-chan's Theme
 デッドマンズバラッド || Deddomanzu Baraddo ||
 イヤホンロマンス || Iyahon Romansu ||
 スーパーシンメトリー || Sūpā Shinmetorī ||
-ドラゴンエネルギー || Doragon Enerugī ||
+ドラゴンエネルギー || Doragon Enerugī || Dragon Energy
 マツヨイナイトバグ || Matsuyoi Naito Bagu ||
 どぅーまいべすと！ || Dū Mai Besuto! ||
 アカツキアライヴァル || Akatsuki Araivaru ||
@@ -869,28 +869,28 @@ maimaiちゃんのテーマ || || maimai-chan's Theme
 ピリオドサイン || Piriodo Sain ||
 モンダイナイトリッパー！ || Mondai Naito Rippā! ||
 マーシャル・マキシマイザー || Māsharu Makishimaizā ||
-アイム・マイヒーロー || Aimu Mai Hīrō ||
+アイム・マイヒーロー || Aimu Mai Hīrō || I'm my Hero
 きゅうくらりん || Kyū Kurarin ||
-ボッカデラベリタ || Bokka Dera Berita ||
-『んっあっあっ。』 || 『N-ah-ah.』 ||
-トノサマビーム || Tonosama Bīmu ||
+ボッカデラベリタ || Bokka Dera Berita || Bocca Della Verita
+『んっあっあっ。』 || 『N-ah-ah.』 || Hmm, Ah, Ah.
+トノサマビーム || Tonosama Bīmu || Tonosama Beam
 アンバークロニクル || Anbā Kuronikuru ||
-キャットラビング || Kyatto Rabingu ||
-インターネットサバイバー || Intānetto Sabaibā ||
-ノンブレス・オブリージュ || Nonburesu Oburīju ||
-フェイクフェイス・フェイルセイフ || Feiku Feisu Feiru Seifu ||
+キャットラビング || Kyatto Rabingu || Cat Loving
+インターネットサバイバー || Intānetto Sabaibā || INTERNET SURVIVOR
+ノンブレス・オブリージュ || Nonburesu Oburīju || Non-Breath Oblige
+フェイクフェイス・フェイルセイフ || Feiku Feisu Feiru Seifu || Fake Face Fail-Safe
 ふらふらふら、 || Fura Fura Fura, ||
 シックスプラン || Shikkusu Puran ||
 さくゆいたいそう || Sakuyui Taisō ||
-トンデモワンダーズ || Tondemo Wandāzu ||
-ツギハギスタッカート || Tsugihagi Sutakkāto ||
+トンデモワンダーズ || Tondemo Wandāzu || Tondemo Wonders
+ツギハギスタッカート || Tsugihagi Sutakkāto || Patchwork Staccato
 インパアフェクシオン・ホワイトガアル || Inpāfekushion Howaito Gāru ||
-ラビットホール || Rabitto Hōru ||
-サイバーサンダーサイダー || Saibā Sandā Saidā ||
-シュガーホリック || Shugā Horikku ||
-パラドクスイヴ || Paradokusu Ivu ||
-シスターシスター || Shisutā Shisutā ||
-プラネタリウム・レヴュー || Puranetariumu Revyū ||
+ラビットホール || Rabitto Hōru || Rabbit Hole
+サイバーサンダーサイダー || Saibā Sandā Saidā || Cyber Thunder Cider
+シュガーホリック || Shugā Horikku || Sugarholic
+パラドクスイヴ || Paradokusu Ivu || Paradox Eve
+シスターシスター || Shisutā Shisutā || Sister Sister
+プラネタリウム・レヴュー || Puranetariumu Revyū || Planetarium Revue
 エイプリルスター || Eipuriru Sutā ||
 ウルトラトレーラー || Urutora Torērā ||
 モンスターカミング || Monsutā Kamingu || Monster Coming
@@ -1604,7 +1604,6 @@ with U ||  ||
 Åntinomiε ||  ||
 ∀ ||  ||
 ≠彡"/了→ ||  ||
-　 ||  ||
 あねぺったん || Anepettan ||
 うぇいびー || Ueibī ||
 おても☆Yan || Otemo ☆ Yan ||
@@ -1632,7 +1631,7 @@ with U ||  ||
 テオ || Teo ||
 ハオ || Hao ||
 バレリーコ || Barerīko ||
-ビビデバ || Bibideba ||
+ビビデバ || Bibideba || Bibidiba
 ピポピポ -People People- feat. ななひら || Pipopipo -People People- Feat. Nanahira ||
 プナイプナイせんそう || Punaipunai Sensou ||
 ボックスワンターバ〜ン || Bokkusuwantāba ~ N ||
@@ -1651,5 +1650,3 @@ with U ||  ||
 終わってる料理番組 ||  ||
 ＼ﾕｰﾓｱ／ feat. 結月ゆかり ||  ||
 ｉｓｏｐｈｏｔｅ ||  ||
-　 ||  ||
-　 ||  ||
