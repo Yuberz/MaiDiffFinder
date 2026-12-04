@@ -9,6 +9,8 @@ Usage:
 translations.txt holds the romaji and English titles shown when you hover or tap a title.
 Format: 'title || romaji || english', one per line. Edit it and rebuild to fix a translation.
 The English titles are unofficial. Kana-only titles without a romaji entry get one from pykakasi.
+Titles missing from translations.txt are appended on build (romaji pre-filled for kana-only
+titles); fill in the English column and rebuild.
 
 Output (in ./dist):
     index.html    the page, with the slim song data inlined
@@ -74,6 +76,24 @@ def load_translations(path: Path):
         old = rows.get(parts[0], ("", ""))
         rows[parts[0]] = (parts[1] or old[0], parts[2] or old[1])
     return rows
+
+
+def append_missing(path: Path, titles) -> int:
+    """Append 'title || romaji ||' lines for titles missing from translations.txt.
+    Existing lines are untouched; romaji is pre-filled the same way load_region would."""
+    existing = set(load_translations(path))
+    missing = sorted(t for t in titles if t not in existing)
+    if not missing:
+        return 0
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    if text and not text.endswith("\n"):
+        text += "\n"
+    lines = []
+    for t in missing:
+        romaji = auto_romaji(t) if re.search("[぀-ヿ]", t) and not re.search("[一-鿿]", t) else ""
+        lines.append(f"{t} || {romaji} ||")
+    path.write_text(text + "\n".join(lines) + "\n", encoding="utf-8")
+    return len(missing)
 
 
 def auto_romaji(title: str) -> str:
@@ -158,6 +178,9 @@ def main():
         "jp": load_region(data_dir / "music-ex.json", "jp", translations),
     }
     known = {s["t"] for songs in regions.values() for s in songs}
+    added = append_missing(HERE / "translations.txt", known)
+    if added:
+        print(f"translations.txt: appended {added} new titles, edit them and rebuild for English names")
     unknown = [t for t in translations if t not in known]
     if unknown:
         print(f"warning: {len(unknown)} titles in translations.txt are not in the data, e.g. {unknown[:3]}")
