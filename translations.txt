@@ -219,7 +219,7 @@ maiム・maiム feat.週刊少年マガジン || mai Mu mai Mu feat. Shūkan Sh�
 宿題が終わらないっ！ || Shukudai ga Owaranai! || I Can't Finish My Homework!
 寝起きヤシの木 || Neoki Yashi no Ki || Just-Woke-Up Palm Tree
 封焔の135秒 || Fūen no 135-byō || 135 Seconds of Sealed Flame
-少女A || Shōjo A || Girl A
+少女A || Shōjo A || Young Girl A
 少女レイ || Shōjo Rei || Girl Rei
 少女幻葬戦慄曲 ～ Necro Fantasia || Shōjo Gensō Senritsukyoku ~ Necro Fantasia || Girl's Phantom Funeral Shudder Song ~ Necro Fantasia
 居並ぶ穀物と溜息まじりの運送屋 || Inarabu Kokumotsu to Tameiki Majiri no Unsōya || Rows of Grain and the Sighing Courier
@@ -251,9 +251,9 @@ maiム・maiム feat.週刊少年マガジン || mai Mu mai Mu feat. Shūkan Sh�
 悪戯 || Itazura || Mischief
 悪戯センセーション || Itazura Sensēshon || Mischief Sensation
 悪魔の踊り方 || Akuma no Odorikata || How the Devil Dances
-愛♡スクリ～ム！ || Ai ♡ Sukurī~mu! || Love ♡ I-Scream!
+愛♡スクリ～ム！ || Ai ♡ Sukurī~mu! || AI♡SCREAM!
 愛包ダンスホール || Aihō Dansu Hōru || Love-Wrapped Dance Hall
-愛言葉V || Aikotoba V || Password V
+愛言葉V || Aikotoba V || Love Words V
 感情ディシーブ || Kanjō Dishību || Emotion Deceive
 抜錨 || Batsubyō || Weighing Anchor
 拝啓、最高の思い出たち || Haikei, Saikō no Omoide-tachi || Dear Best Memories
@@ -340,7 +340,7 @@ maiム・maiム feat.週刊少年マガジン || mai Mu mai Mu feat. Shūkan Sh�
 田中 || Tanaka || Tanaka
 疾走あんさんぶる || Shissō Ansanburu || Sprinting Ensemble
 病み垢ステロイド || Yami Aka Suteroido || Dark Account Steroid
-白い雪のプリンセスは || Shiroi Yuki no Purinsesu wa || The Princess of White Snow
+白い雪のプリンセスは || Shiroi Yuki no Purinsesu wa || The Snow White Princess Is...
 白ゆき || Shiro Yuki || White Snow
 白花の天使 || Hakka no Tenshi || Angel of White Flowers
 相思創愛 || Sōshi Sōai || Mutual Love, Creating Love
@@ -926,3 +926,730 @@ maimaiちゃんのテーマ || || maimai-chan's Theme
 デンデラパーティーナイト || Dendera Pātī Naito || Dendera Party Night
 イレギュラーマン || Iregyurā Man || Irregular Man
 ミルクミルクミルク || Miruku Miruku Miruku || Miracle Miracle Miracle
+"411Ψ892" ||  ||
++♂ ||  ||
+-OutsideR:RequieM- ||  ||
+39 ||  ||
+3rd Avenue ||  ||
+7 Wonders ||  ||
+7thSense ||  ||
+8-EM ||  ||
+AFTER PANDORA ||  ||
+ALiVE ||  ||
+AMABIE ||  ||
+AMAZING MIGHTYYYY!!!! ||  ||
+ANiMA ||  ||
+ARAIS ||  ||
+ARROW ||  ||
+ATLAS RUSH ||  ||
+Absolute Queen ||  ||
+Abstruse Dilemma ||  ||
+Acceleration ||  ||
+Aegisfortia ||  ||
+Aegleseeker ||  ||
+Aetheric Energy ||  ||
+After Burner ||  ||
+Agitation！ ||  ||
+Ai C ||  ||
+AiAe ||  ||
+Aides ||  ||
+Aiolos ||  ||
+Alcyone ||  ||
+Alea jacta est! ||  ||
+Alice's Suitcase ||  ||
+All Over Again ||  ||
+Altale ||  ||
+Amereistr ||  ||
+Antikythera [Vocal Version] ||  ||
+Apollo ||  ||
+Armageddon ||  ||
+Arty Party ||  ||
+Asthenosphere ||  ||
+Axeria ||  ||
+B.B.K.K.B.K.K. ||  ||
+B.M.S. ||  ||
+BAD∞END∞NIGHT ||  ||
+BANG! ||  ||
+BATTLE NO.1 ||  ||
+BETTER CHOICE ||  ||
+BIRTH ||  ||
+BLACK ROSE ||  ||
+BLACK SWAN ||  ||
+BLUE ZONE ||  ||
+BOKUTO ||  ||
+BOOM! BOOM!! BOOM!!! ||  ||
+BOUNCE & DANCE ||  ||
+BREAK YOU!! ||  ||
+BREaK! BREaK! BREaK! ||  ||
+BULK UP (GAME EXCLUSIVE EDIT) ||  ||
+Back 2 Back ||  ||
+Bad Apple!! feat.nomico ||  ||
+Bad Apple!! feat.nomico (REDALiCE Remix) ||  ||
+Bad Apple!! feat.nomico (Tetsuya Komuro Remix) ||  ||
+Baddest ||  ||
+Bang Babang Bang!!! ||  ||
+Baqeela ||  ||
+Barbed Eye ||  ||
+Beat Of Mind ||  ||
+Beat Opera op.1 ||  ||
+Beat of getting entangled ||  ||
+Beautiful Future ||  ||
+Beginning together! ||  ||
+Believe the Rainbow ||  ||
+Big Daddy ||  ||
+Black Lair ||  ||
+Black Out ||  ||
+BlackFlagBreaker!! ||  ||
+Blank Paper (Prod. TEMPLIME) ||  ||
+Blew Moon ||  ||
+Bloody Trail ||  ||
+Blows Up Everything ||  ||
+Boys O’Clock ||  ||
+Brain Power ||  ||
+Brand-new Japanesque ||  ||
+Break The Speakers ||  ||
+Bring it on ||  ||
+Broomstick adventure! ||  ||
+CHAOS ||  ||
+CHOCOLATE BOMB!!!! ||  ||
+CITRUS MONSTER ||  ||
+CO5M1C R4ILR0AD ||  ||
+CYBER Sparks ||  ||
+CYCLES ||  ||
+Calamity Fortune ||  ||
+Caliburne ～Story of the Legendary sword～ ||  ||
+Can Do ||  ||
+Candy Tall Woman ||  ||
+Catch Me If You Can ||  ||
+Catch The Future ||  ||
+Catch the Wave ||  ||
+Caterpillar Song ||  ||
+Change Our MIRAI！ ||  ||
+ChaosBlue ||  ||
+Chasing destiny ||  ||
+Chronomia ||  ||
+Churros Parlor ||  ||
+CiRCLE CAMPAiGN ||  ||
+Cider P@rty ||  ||
+City Escape: Act1 ||  ||
+Climax ||  ||
+Club Ibuki in Break All ||  ||
+CocktaiL ||  ||
+Color My World ||  ||
+Colorful Starting Line ||  ||
+Colorfull:Encounter ||  ||
+Comet Panto Men! ||  ||
+Complex Mind ||  ||
+Conquista Ciela ||  ||
+Contrapasso -paradiso- ||  ||
+Cosmic Magic Shooter ||  ||
+Cosmic Train ||  ||
+Counselor ||  ||
+Crazy Circle ||  ||
+Credits ||  ||
+Crossfire ||  ||
+Crush On You ||  ||
+Cry Cry Cry ||  ||
+Cryogenic ||  ||
+Cryptarithm ||  ||
+Cthugha ||  ||
+Customized Justice ||  ||
+Cyaegha ||  ||
+DADDY MULK -Groove remix- ||  ||
+DANGEROOOOUS JUNGLE ||  ||
+DATAERR0R ||  ||
+DETARAME ROCK&ROLL THEORY ||  ||
+DEVOTION ||  ||
+DO RORO DERODERO ON DO RORO ||  ||
+DRAGONLADY ||  ||
+DROPS feat. Such ||  ||
+DUAL ROZES ||  ||
+Danza zandA ||  ||
+Daredevil Glaive ||  ||
+Dazzle hop ||  ||
+Dear Player 2 ||  ||
+Death Scythe ||  ||
+Define ||  ||
+Deicide ||  ||
+Desperado Waltz ||  ||
+Destined Marionette ||  ||
+Destiny Runner ||  ||
+Destr0yer ||  ||
+Dive into The Sky ～initialized～ ||  ||
+Dive into the ZONe ||  ||
+Divide et impera! ||  ||
+Doll Judgment ||  ||
+Don't Fight The Music ||  ||
+Dragoon ||  ||
+Dreadnought ||  ||
+Dreampainter ||  ||
+Drive Your Fire ||  ||
+Drivessover ||  ||
+D✪N’T  ST✪P  R✪CKIN’ ||  ||
+ECHO ||  ||
+ECHO, ||  ||
+ENERGY SYNERGY MATRIX ||  ||
+ENJOY POLIS ||  ||
+EVERGREEN ||  ||
+EYE ||  ||
+Edelweiss ||  ||
+Elemental Ethnic ||  ||
+Empire of Winter ||  ||
+End Time ||  ||
+End of Twilight ||  ||
+Endless World ||  ||
+Endless, Sleepless Night ||  ||
+Energizing Flame ||  ||
+Energy ||  ||
+Entrance ||  ||
+Estahv ||  ||
+Eternal Return ||  ||
+Ether Second ||  ||
+Ether Strike ||  ||
+Eureka ||  ||
+Everybody Say HARDCORE TANO*C ||  ||
+Ex-Otogibanashi (Anime ver.) ||  ||
+Excalibur ～Revived resolution～ ||  ||
+FEEL ALIVE ||  ||
+FEEL the BEATS ||  ||
+FFT ||  ||
+FLOWER ||  ||
+FLUFFY FLASH ||  ||
+FLΛME/FRΦST ||  ||
+FREEDOM DiVE (tpz Overcute Remix) ||  ||
+FUJIN Rumble ||  ||
+Falling ||  ||
+False Amber (from the Black Bazaar, Or by A Kervan Trader from the Lands Afar, Or Buried Beneath the Shifting Sands That Lead Everywhere but Nowhere) ||  ||
+Falsum Atlantis. ||  ||
+Feel My Fire ||  ||
+Feel The Luv ||  ||
+FestivaLight ||  ||
+Final Step! ||  ||
+First Dance ||  ||
+Fist Bump ||  ||
+Flare ||  ||
+Flashback ||  ||
+Flashkick ||  ||
+Fragrance ||  ||
+Fraq ||  ||
+Freak Out Hr. ||  ||
+Future ||  ||
+GEMINI -M- ||  ||
+GEOMETRIC DANCE ||  ||
+GIGANTØMAKHIA ||  ||
+GO BACK 2 YOUR RAVE ||  ||
+GO GO PARADISE!! ||  ||
+GOODMEN ||  ||
+GRÄNDIR ||  ||
+Galaxy Blaster ||  ||
+Garakuta Doll Play ||  ||
+Garden Of The Dragon ||  ||
+Geranium ||  ||
+Get Happy ||  ||
+Get U ♭ack ||  ||
+Ghost Dance ||  ||
+Glorious Crown ||  ||
+Good Bye, Mr. Jack ||  ||
+Good bye, Merry-Go-Round. ||  ||
+Got more raves？ ||  ||
+Grievous Lady ||  ||
+Grip & Break down !! ||  ||
+HAGAKIRI ||  ||
+HANIPAGANDA ||  ||
+HECATONCHEIR ||  ||
+HERA ||  ||
+HOT LIMIT ||  ||
+HUMANBORG ||  ||
+HYP3RTRIBE ||  ||
+Hainuwele ||  ||
+Halcyon ||  ||
+Halfway(>∀<) ||  ||
+Halzion ||  ||
+Hand in Hand ||  ||
+Happy Halloween ||  ||
+Heart Beats ||  ||
+Heartbeats ||  ||
+Heavenly Blast ||  ||
+Hello, Hologram ||  ||
+Help me, ERINNNNNN!! ||  ||
+Help me, ERINNNNNN!!（Band ver.） ||  ||
+Help me, あーりん！ || Help Me, Ārin! ||
+Her Dream Is To Be A Fantastic Sorceress ||  ||
+Here the Our MIRAI! ||  ||
+Horoscope Express ||  ||
+Hurtling Boys ||  ||
+Hyper Active ||  ||
+HyperdrivE ||  ||
+I ♥ ||  ||
+I'm with you ||  ||
+ICEBURN ||  ||
+IF:U ||  ||
+IMAWANOKIWA ||  ||
+IMBRUED:FLUX ||  ||
+IMPACT ||  ||
+INFINITE WORLD ||  ||
+INFiNiTE ENERZY -Overdoze- ||  ||
+INTERNET OVERDOSE ||  ||
+INTERNET YAMERO ||  ||
+INTJINTPENTJENTPINFJENFJINFPENFPISTJISFJESTJESFJESTPISTPISFPESFP ||  ||
+Idoratrize World ||  ||
+Ignis Danse ||  ||
+Ignite Infinity ||  ||
+Imitation:Loud Lounge ||  ||
+Imperishable Night 2006 (2016 Refine) ||  ||
+In Chaos ||  ||
+In my world (Prod. KOTONOHOUSE) ||  ||
+Infantoon Fantasy ||  ||
+Intergalactic Bound ||  ||
+Inverted World ||  ||
+Invitation ||  ||
+Irresistible ||  ||
+I’m Here (feat. Merry Kirk-Holmes) ||  ||
+JACKY [Remix] ||  ||
+JIGOKU STATION CENTRAL GATE ||  ||
+JINGLE DEATH ||  ||
+JUMPIN' JUMPIN' ||  ||
+Jack-the-Ripper◆ ||  ||
+Jimang Shot ||  ||
+Jouez Avec Moi? ||  ||
+Jumble Rumble ||  ||
+Jump!! Jump!! Jump!! ||  ||
+Just Be Friends ||  ||
+Justified ||  ||
+Jörqer ||  ||
+KHYMΞXΛ ||  ||
+KILLER B ||  ||
+KING ||  ||
+KING is BACK!! ||  ||
+KISS CANDY FLAVOR ||  ||
+KNØCK ØUT!! ||  ||
+Kairos ||  ||
+Kattobi KEIKYU Rider ||  ||
+Kinda Way ||  ||
+Kiss Me Kiss ||  ||
+Knight Rider ||  ||
+Komplexe ||  ||
+L'épilogue ||  ||
+L4TS:2018 (feat. あひる & KTA) || L4TS:2018 (feat. Ahiru & KTA) ||
+L9 ||  ||
+LAMIA ||  ||
+LANCE ||  ||
+LEMON MELON COOKIE ||  ||
+LOL -lots of laugh- ||  ||
+LOSE CONTROL ||  ||
+LOSTPHANTASIA ||  ||
+LOVE EAST ||  ||
+LUCIA ||  ||
+Last Brave ～ Go to zero ||  ||
+Last Kingdom ||  ||
+Last Samurai ||  ||
+Latent Kingdom ||  ||
+Leave All Behind ||  ||
+Let you DIVE! ||  ||
+Let's Go Away ||  ||
+Lia=Fail ||  ||
+Life Feels Good ||  ||
+LiftOff ||  ||
+Light year (feat.Sea otter club) ||  ||
+Lights of Muse ||  ||
+Like the Wind [Reborn] ||  ||
+Limit Break ||  ||
+Limits ||  ||
+Link ||  ||
+Lionheart ||  ||
+Little "Sister" Bitch ||  ||
+Live & Learn ||  ||
+Lividi ||  ||
+Living Universe ||  ||
+Lost Desire ||  ||
+Lost Princess ||  ||
+Love Kills U ||  ||
+Love You ||  ||
+Love or Lies ||  ||
+Lover's Trick ||  ||
+Luminaria ||  ||
+Luminescence ||  ||
+Lunar Mare ||  ||
+Lunatic Vibes ||  ||
+Löschen ||  ||
+M.S.S.Planet ||  ||
+M@GICAL☆CURE! LOVE ♥ SHOT! ||  ||
+MAGENTA POTION ||  ||
+MAGNETAR GIRL ||  ||
+MAKE IT FUNKY NOW ||  ||
+MAXRAGE ||  ||
+MEGATON BLAST ||  ||
+MEGATON KICK ||  ||
+METATRON ||  ||
+METEOR ||  ||
+MIRA ||  ||
+MIRROR of MAGIC ||  ||
+MOBILYS ||  ||
+MORNINGLOOM ||  ||
+MUSIC PЯAYER ||  ||
+MYTH Re：LEASE ||  ||
+MYTHOS ||  ||
+Maboroshi ||  ||
+Magical Flavor ||  ||
+Magical Paradox ||  ||
+Magical Sound Shower ||  ||
+Manifold Hypothesis ||  ||
+MarbleBlue. ||  ||
+Mare Maris ||  ||
+Maxi ||  ||
+Melody！ ||  ||
+Metamorphosism ||  ||
+MilK ||  ||
+MissionDistortion ||  ||
+Mjölnir ||  ||
+Money Money ||  ||
+Monochrome Rainbow ||  ||
+Moon of Noon ||  ||
+Mutation ||  ||
+My Dearest Song ||  ||
+My First Phone ||  ||
+My My My ||  ||
+Myosotis ||  ||
+Mysterious Destiny ||  ||
+Mystic Parade ||  ||
+N3V3R G3T OV3R ||  ||
+NAGAREBOSHI☆ROCKET ||  ||
+NIGHT OF FIRE ||  ||
+NO ONE YES MAN ||  ||
+NOIZY BOUNCE ||  ||
+NULCTRL ||  ||
+Natural Flow ||  ||
+Nefilim ||  ||
+Neon Kingdom ||  ||
+Nerverakes ||  ||
+Never Give Up! ||  ||
+New York Back Raise ||  ||
+Night Fly ||  ||
+NightTheater ||  ||
+Nine Point Eight ||  ||
+Nitrous Fury ||  ||
+No Limit RED Force ||  ||
+No Routine ||  ||
+Now or Never ||  ||
+Nyan Cat EX ||  ||
+OMAKENO Stroke ||  ||
+OTOGEMA ||  ||
+OV3RCLOCK ||  ||
+Oath Act ||  ||
+One Step Ahead ||  ||
+Operation☆DOTABATA! ||  ||
+Oshama Scramble! ||  ||
+Our Wrenally ||  ||
+Ourania ||  ||
+Outlaw's Lullaby ||  ||
+Overdose ||  ||
+Overjoy ★ OVERDOSE!! ||  ||
+P-qoq ||  ||
+PANDORA PARADOXXX ||  ||
+PERSONA feat. PANXI ||  ||
+POP STAR ||  ||
+POWER OF UNITY ||  ||
+PPPP (feat. Hatsune Miku, Kasane Teto) ||  ||
+PUPA ||  ||
+Panopticon ||  ||
+Paradisoda ||  ||
+Paradoxical Empress ||  ||
+Paranoia ||  ||
+Party 4U ”holy nite mix” ||  ||
+Party☆People☆Princess ||  ||
+Phantasm Brigade ||  ||
+Phase: Theatre ||  ||
+PinqPiq (xovevox Remix) ||  ||
+Pixel Galaxy ||  ||
+Pixel Voyage ||  ||
+Play merrily NEO ||  ||
+Princess♂ ||  ||
+Prismatic ||  ||
+Prophesy One ||  ||
+QUATTUORUX ||  ||
+QUEEN ||  ||
+QZKago Requiem ||  ||
+Quartet Theme [Reborn] ||  ||
+QuiQ ||  ||
+R'N'R Monsta ||  ||
+RAD DOGS ||  ||
+RE Aoharu ||  ||
+RE!NCARN4T10N ||  ||
+RE:INCARNATED DRAGNER ||  ||
+REAL VOICE ||  ||
+RED ||  ||
+RIDGE RACER STEPS -GMT remix- ||  ||
+RIFFRAIN ||  ||
+RONDØ ||  ||
+Radiance ||  ||
+Ragnarok ||  ||
+Rainbow Rush Story ||  ||
+Random ||  ||
+Raven Emperor ||  ||
+Re:Unknown X ||  ||
+Reach For The Stars ||  ||
+Reach For The Stars (Re-Colors) ||  ||
+Redemption ||  ||
+Ref:rain (for 7th Heaven) ||  ||
+Regulus ||  ||
+Resolution ||  ||
+Restricted Access ||  ||
+Retribution ～ Cycle of Redemption ～ ||  ||
+Revive The Rave ||  ||
+Re：End of a Dream ||  ||
+Riders Of The Light ||  ||
+Ring ||  ||
+Rising on the horizon ||  ||
+Rodeo Machine ||  ||
+RondeauX of RagnaroQ ||  ||
+Rooftop Run: Act1 ||  ||
+Round Round Spinning Around ||  ||
+Rush-Hour ||  ||
+Rush-More ||  ||
+SERAPHIC SYNDROME ||  ||
+SHOW TIME ||  ||
+SILENT BLUE ||  ||
+SPICY SWINGY STYLE ||  ||
+SPILL OVER COLORS ||  ||
+SPiCa ||  ||
+SQUAD-Phvntom- ||  ||
+STAIRWAY TO GENERATION ||  ||
+STARRED HEART ||  ||
+STARTLINER ||  ||
+STEEL TRANSONIC ||  ||
+STEREOSCAPE ||  ||
+STRAY ||  ||
+SUPER AMBULANCE ||  ||
+Sage ||  ||
+Saika ||  ||
+Sakura Fubuki ||  ||
+Save This World νMIX ||  ||
+Scarlet Lance ||  ||
+Scarlet Wings ||  ||
+Scars of FAUNA ||  ||
+Schwarzschild ||  ||
+Scream out! -maimai SONIC WASHER Edit- ||  ||
+Secret Sleuth ||  ||
+See The Light ||  ||
+Selector ||  ||
+Session High⤴ ||  ||
+Signature ||  ||
+Sky High [Reborn] ||  ||
+Sky Trails ||  ||
+Snow Colored Score ||  ||
+Sound Chimera ||  ||
+Southern Cross ||  ||
+Space Harrier Main Theme [Reborn] ||  ||
+Spin me harder ||  ||
+Splash Dance!! ||  ||
+Spring of Dreams ||  ||
+Sprintrances ||  ||
+Sqlupp (Camellia's "Sqleipd*Hiytex" Remix) ||  ||
+Stardust Memories ||  ||
+StargazeR ||  ||
+Starlight Dance Floor ||  ||
+Starlight Disco ||  ||
+Starlight Vision ||  ||
+Starry Colors ||  ||
+Still ||  ||
+Story Continued ||  ||
+Straight into the lights ||  ||
+Strange Bar ||  ||
+Streak ||  ||
+Strive against fate ||  ||
+Strobe♡Girl ||  ||
+Sun Dance ||  ||
+Sunday Night feat Kanata.N ||  ||
+Supersonic Generation ||  ||
+Sweet Devil ||  ||
+Sweet Requiem ||  ||
+Sweetiex2 ||  ||
+Sweets Time ||  ||
+Sweets×Sweets ||  ||
+Swift Swing ||  ||
+Synthesis. ||  ||
+System “Z” ||  ||
+TAKE CONTROL ||  ||
+TECHNOPOLIS 2085 ||  ||
+TEmPTaTiON ||  ||
+TRUST ||  ||
+Technicians High ||  ||
+Tell Your World ||  ||
+Terminal Storm ||  ||
+The 90's Decision ||  ||
+The Cursed Doll ||  ||
+The Great Banquet ||  ||
+The Great Journey ||  ||
+The Happycore Idol ||  ||
+The wheel to the right ||  ||
+TiamaT:F minor ||  ||
+Tic Tac DREAMIN’ ||  ||
+Tidal Wave ||  ||
+Titania ||  ||
+Transcend Lights ||  ||
+Treasure Chest Expedition ||  ||
+Trick tear ||  ||
+Tricolor⁂circuS ||  ||
+Trrricksters!! ||  ||
+True Love Song ||  ||
+Trust ||  ||
+Turn around ||  ||
+TwisteD! XD ||  ||
+ULTRA B+K ||  ||
+ULTRA POWER ||  ||
+ULTRA SYNERGY MATRIX ||  ||
+UTAKATA ||  ||
+Ultimate taste ||  ||
+Ultranova ||  ||
+Unfinished Epic ||  ||
+Unfollow ||  ||
+UniTas ||  ||
+Unwelcome School ||  ||
+Upshift ||  ||
+Urban Crusher [Remix] ||  ||
+Usagi Flap ||  ||
+Ututu ||  ||
+VANTABLACK RAVER ||  ||
+VERTeX ||  ||
+VERTeX (rintaro soma deconstructed remix) ||  ||
+VIIIbit Explorer ||  ||
+VOLT ||  ||
+VSpook! ||  ||
+Vallista ||  ||
+Valsqotch ||  ||
+VeRForTe αRtE:VEiN ||  ||
+ViRTUS ||  ||
+Virtual to LIVE ||  ||
+WARNING×WARNING×WARNING ||  ||
+WE'RE BACK!! ||  ||
+WORLD'S END UMBRELLA ||  ||
+WWW ||  ||
+WakeUP MakeUP FEVER! ||  ||
+We Are Us ||  ||
+We Gonna Journey ||  ||
+We Gonna Party ||  ||
+White Traveling Girl ||  ||
+WiPE OUT MEMORIES ||  ||
+Windy Hill -Zone 1 ||  ||
+Witches night ||  ||
+World Vanquisher ||  ||
+World's end BLACKBOX ||  ||
+World's end loneliness ||  ||
+Worlders ||  ||
+XODUS ||  ||
+Xaleid◆scopiX ||  ||
+Xenovcipher ||  ||
+Xevel ||  ||
+YATTA! ||  ||
+YA･DA･YO [Reborn] ||  ||
+YKWTD ||  ||
+YU-MU ||  ||
+YURUSHITE ||  ||
+Yakumo >>JOINT STRUGGLE (2019 Update) ||  ||
+Yet Another ”drizzly rain” ||  ||
+Yorugao ||  ||
+You Mean the World to Me ||  ||
+ZEUS ||  ||
+ZIGG-ZAGG ||  ||
+Zitronectar ||  ||
+[HALO] ||  ||
+[X] ||  ||
+air's gravity ||  ||
+awake ||  ||
+brilliant better ||  ||
+c.s.q.n. ||  ||
+come again ||  ||
+conflict ||  ||
+connecting with you ||  ||
+crazy (about you) ||  ||
+emomomo ||  ||
+enchanted love ||  ||
+enchanted wanderer ||  ||
+energy trixxx ||  ||
+fake!fake! ||  ||
+fantastic dreamer ||  ||
+felys -final remix- ||  ||
+folern ||  ||
+give it up to you ||  ||
+jelly ||  ||
+keep hopping ||  ||
+larva ||  ||
+magician's operation ||  ||
+my flow ||  ||
+mystique as iris ||  ||
+needLe ||  ||
+oboro ||  ||
+on the rocks ||  ||
+otorii INNOVATED -[i]3- ||  ||
+ouroboros -twin stroke of the end- ||  ||
+ozma ||  ||
+planet dancer ||  ||
+popcorn ||  ||
+quiet room ||  ||
+raputa ||  ||
+shake it! ||  ||
+snooze ||  ||
+sweet little sister ||  ||
+sølips ||  ||
+taboo tears you up ||  ||
+tape/stop/night ||  ||
+the EmpErroR ||  ||
+tiny tales continue ||  ||
+true my heart -Lovable mix- ||  ||
+welcome to maimai!! with マイマイマー || Welcome To Maimai!! With Maimaimā ||
+wheel ||  ||
+with U ||  ||
+Λzure Vixen ||  ||
+ℝ∈Χ LUNATiCA ||  ||
+Åntinomiε ||  ||
+∀ ||  ||
+≠彡"/了→ ||  ||
+　 ||  ||
+あねぺったん || Anepettan ||
+うぇいびー || Ueibī ||
+おても☆Yan || Otemo ☆ Yan ||
+さっきゅんライト（2025） || Sakkyun Raito (2025) ||
+つるぺったん || Tsurupettan ||
+のじゃロリック || Noja Rorikku ||
+のだ || Noda ||
+ぱぱぱらビーチ || Papapara Bīchi ||
+ぴぴぱぷぅ！ || Pipipapuu! ||
+ぽっぴっぽー || Poppippō ||
+まにまに || Manimani ||
+み　む　かｩ　わ　ナ　イ　ス　ト　ラ　イ || Mi Mu Ka U Wa Na I Su To Ra I ||
+みんなのマイマイマー || Minnano Maimaimā ||
+むしみこうにゃーのハッピッピー || Mushimikounyāno Happippī ||
+もぺもぺ || Mopemope ||
+るろうらんる || Rurouranru ||
+アイディスマイル || Aidisumairu ||
+ウサテイ || Usatei ||
+オパ! オパ! RACER -GMT mashup- || Opa! Opa! RACER -GMT Mashup- ||
+ガランド || Garando ||
+キレキャリオン || Kirekyarion ||
+セハガガガンバッちゃう！！ || Sehagagaganbatsu Chau!! ||
+チェリーポップ || Cherīpoppu ||
+チエルカ／エソテリカ || Chieruka / Esoterika ||
+テオ || Teo ||
+ハオ || Hao ||
+バレリーコ || Barerīko ||
+ビビデバ || Bibideba ||
+ピポピポ -People People- feat. ななひら || Pipopipo -People People- Feat. Nanahira ||
+プナイプナイせんそう || Punaipunai Sensou ||
+ボックスワンターバ〜ン || Bokkusuwantāba ~ N ||
+ミクマリ || Mikumari ||
+モ°ルモ°ル || Mo. Rumo. Ru ||
+モ°ルモ°ル (MZK Skippin' Remix) || Mo. Rumo. Ru (MZK Skippin' Remix) ||
+モニタリング (Best Friend Remix) || Monitaringu (Best Friend Remix) ||
+ラブチーノ || Rabuchīno ||
+ラヴィ || Ravi ||
+リフヴェイン || Rifuvein ||
+リリリリ★バーニングナイト || Riririri ★ Bāningunaito ||
+ルミネイション || Rumineishon ||
+レーイレーイ || Rēirēi ||
+三不粘をエロい目で見るな ||  ||
+物語たる迄 ||  ||
+終わってる料理番組 ||  ||
+＼ﾕｰﾓｱ／ feat. 結月ゆかり ||  ||
+ｉｓｏｐｈｏｔｅ ||  ||
+　 ||  ||
+　 ||  ||
