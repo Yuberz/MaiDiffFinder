@@ -13,8 +13,17 @@ Titles missing from translations.txt are appended on build (romaji pre-filled fo
 titles); fill in the English column and rebuild.
 
 Output (next to build.py, overwriting any existing files):
-    index.html    the page, with the slim song data inlined
-    jackets.webp  one sprite sheet holding every jacket as a small thumbnail
+    usa-hidden-songs.json  cached copy of zetaraku's list of songs missing from the USA version (see below)
+    index.html     the pair finder, with the slim song data inlined
+    database.html  the database page, with the full song data inlined (every chart, notes, designers, dates ...)
+    jackets.webp   one sprite sheet holding every jacket as a small thumbnail, shared by both pages
+
+The USA region is the International data minus a hand-kept list of titles that the USA release does not have.
+build.py downloads that list from zetaraku/arcade-songs-fetch every run and keeps a copy next to itself; if the
+download fails it uses the copy.
+
+Both pages are built from template.html / template-database.html plus shared.css and shared.js,
+which are inlined so each page is a single self-contained file.
 
 Re-run after pulling a newer otoge-db to refresh the data.
 """
@@ -22,9 +31,12 @@ import json
 import math
 import re
 import sys
+import urllib.request
 from pathlib import Path
 
 from PIL import Image
+
+USA_HIDDEN_URL = "https://raw.githubusercontent.com/zetaraku/arcade-songs-fetch/master/data/maimai/usa-hidden-songs.json"
 
 HERE = Path(__file__).resolve().parent
 THUMB = 96          # px per jacket inside the sprite sheet
@@ -47,6 +59,42 @@ VERSION_NAMES = [
     (25500, "PRiSM PLUS"), (26000, "CiRCLE"), (26500, "CiRCLE PLUS"),
     (27000, "MAGiCAL"),
 ]
+
+
+# Genre order and English names. Keys are otoge-db's catcode values (order follows otoge-db's own genre list).
+GENRES = [
+    ("POPS＆アニメ", "POPS & Anime"), ("niconico＆ボーカロイド", "niconico & VOCALOID"),
+    ("東方Project", "Touhou Project"), ("ゲーム＆バラエティ", "Game & Variety"),
+    ("maimai", "maimai"), ("オンゲキ＆CHUNITHM", "ONGEKI & CHUNITHM"), ("宴会場", "Utage"),
+]
+NOTE_SUFFIXES = ["", "_tap", "_hold", "_slide", "_touch", "_break"]   # total, then the five note types
+
+# Flag bits for database songs ("f")
+F_KEY_JP, F_KEY_INTL, F_BUDDY, F_LONG = 1, 2, 4, 8
+
+
+def load_usa_hidden(cache: Path):
+    """Titles that exist on the International version but not on the USA one (zetaraku's list).
+    Downloaded fresh each build and cached next to build.py; the cache is used if the download fails."""
+    def parse(text):
+        titles = json.loads(text)
+        if not (isinstance(titles, list) and titles and all(isinstance(x, str) for x in titles)):
+            raise ValueError("expected a non-empty JSON list of titles")
+        return set(titles)
+    try:
+        with urllib.request.urlopen(USA_HIDDEN_URL, timeout=30) as resp:
+            text = resp.read().decode("utf-8")
+        hidden = parse(text)
+        if not cache.exists() or cache.read_text(encoding="utf-8") != text:
+            cache.write_text(text, encoding="utf-8")
+        print(f"usa-hidden-songs.json: downloaded, {len(hidden)} titles")
+        return hidden
+    except Exception as e:
+        if cache.exists():
+            print(f"warning: could not download the USA hidden-songs list ({e}); using the cached copy")
+            return parse(cache.read_text(encoding="utf-8"))
+        sys.exit(f"Could not download the USA hidden-songs list ({e}) and there is no cached usa-hidden-songs.json.\n"
+                 f"Download {USA_HIDDEN_URL} next to build.py and run again.")
 
 
 def version_index(code: int) -> int:
@@ -150,6 +198,9 @@ def load_region(path: Path, region: str, translations):
             "i": s["image_url"],
             "ch": charts,
         }
+        bpm = _bpm_range(song["b"])         # numeric BPM range for the page's BPM sort
+        if bpm:
+            song["bl"], song["bh"] = bpm
         # otoge-db's title_kana is a sort key: katakana with no dakuten or small kana (雑魚 is サコ).
         # Keep it only when it holds kana; the page uses it for romaji search.
         kana = s.get("title_kana", "")
@@ -167,6 +218,151 @@ def load_region(path: Path, region: str, translations):
     return out
 
 
+def _int(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _date(v) -> int:
+    """otoge-db dates are YYYYMMDD strings ('000000' or '' for none); 'release' is YYMMDD."""
+    v = str(v or "")
+    if v.isdigit() and len(v) == 6 and v != "000000":
+        return 20000000 + int(v)
+    return int(v) if v.isdigit() and len(v) == 8 else 0
+
+
+def _notes(rec, prefix):
+    total = _int(rec.get(prefix + "_notes"))
+    if total is None:
+        return 0
+    return [total] + [_int(rec.get(prefix + "_notes" + suf)) or 0 for suf in NOTE_SUFFIXES[1:]]
+
+
+def _bpm_range(bpm: str):
+    nums = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", re.sub(r"\*\d+", "", bpm or ""))]
+    return (round(min(nums)), round(max(nums))) if nums else None
+
+
+def load_database(data_dir: Path, translations, usa_hidden):
+    """One merged list of songs for database.html.
+
+    A song is merged across music-ex.json (Japan), music-ex-intl.json (International) and
+    music-ex-deleted.json (removed songs, only when no live record exists). Each chart keeps the level
+    and constant for both regions, because they differ.
+    """
+    def read(name):
+        return json.loads((data_dir / name).read_text(encoding="utf-8"))
+
+    def keyed(recs):
+        seen, out = {}, {}
+        for r in recs:
+            if not r.get("title", "").strip():
+                continue                                   # placeholder row
+            k = (r["title"], r.get("artist", ""), r["image_url"])
+            n = seen[k] = seen.get(k, 0) + 1               # a few utage rows share title, artist and jacket
+            out[k + (n,)] = r
+        return out
+
+    jp = keyed(read("music-ex.json"))
+    intl = keyed(read("music-ex-intl.json"))
+    dele = keyed(read("music-ex-deleted.json"))
+
+    entries = []                                           # (jp record, intl record, jp removed date, intl removed date)
+    live = set()
+    for k in list(jp) + [k for k in intl if k not in jp]:
+        j, i = jp.get(k), intl.get(k)
+        if j is not None and j.get("intl") == "2":
+            j = None                                       # International-only song listed in the Japan file
+        if i is not None and i.get("intl") == "0":
+            i = None                                       # Japan-only song listed in the International file
+        if j is None and i is None:
+            continue
+        live.add(k)
+        entries.append((j, i, (j or {}).get("deleted_date") or "", (i or {}).get("deleted_date") or ""))
+    for k, r in dele.items():
+        if k in live or k in jp or k in intl:
+            continue                                       # still in the game; the deleted row is an old chart version
+        when = r.get("deleted_date") or "removed"
+        entries.append((r if r.get("intl") != "2" else None, r if r.get("intl") != "0" else None, when, when))
+
+    genre_ids = {g: n for n, (g, _) in enumerate(GENRES)}
+    genre_names = [en for _, en in GENRES]
+    songs = []
+    for j, i, removed_jp, removed_intl in entries:
+        base = j or i
+        charts = []
+        for ctype, keys in ((0, STD_KEYS), (1, DX_KEYS)):
+            for slot, key in enumerate(keys):
+                lj = (j or {}).get(key) or None
+                li = (i or {}).get(key) or None
+                if not lj and not li:
+                    continue
+                cj = (j or {}).get(key + "_i")
+                ci = (i or {}).get(key + "_i")
+                src = j if lj else i
+                charts.append([ctype, slot, lj, float(cj) if cj else None, li, float(ci) if ci else None,
+                               src.get(key + "_designer", "") or "",
+                               _notes(src, key)])
+        u = None
+        for rec in (j, i):
+            if rec is not None and rec.get("lev_utage"):
+                lab = rec["lev_utage"]
+                chart = [2, 0, lab if j else None, None, lab if i else None, None,
+                         rec.get("lev_utage_designer", "") or "", _notes(rec, "lev_utage")]
+                if rec.get("lev_utage_left_notes"):
+                    chart.append([_notes(rec, "lev_utage_left"), _notes(rec, "lev_utage_right")])
+                charts.append(chart)
+                u = [rec.get("kanji", "") or "", rec.get("comment", "") or ""]
+                break
+        if not charts:
+            continue
+        catcode = base.get("catcode", "")
+        if catcode not in genre_ids:
+            genre_ids[catcode] = len(genre_names)
+            genre_names.append(catcode)
+        flags = 0
+        if (j or {}).get("key") == "○": flags |= F_KEY_JP
+        if ((i or j) or {}).get("key_intl") == "○": flags |= F_KEY_INTL
+        if any(r and r.get("buddy") == "○" for r in (j, i)): flags |= F_BUDDY
+        if any(r and r.get("long") == "1" for r in (j, i)): flags |= F_LONG
+        di_src, da_src = (i or j), (j or i)
+        song = {
+            "t": base["title"], "a": base.get("artist", ""), "b": base.get("bpm", ""),
+            "o": int(base.get("version", 0) or 0), "i": base["image_url"], "g": genre_ids[catcode],
+            # presence bits: 1 Japan, 2 International, 4 USA (International minus the titles hidden in the USA)
+            "p": (1 if j else 0) | (2 if i else 0) | (4 if i and base["title"] not in usa_hidden else 0), "f": flags, "c": charts,
+            "d": [_date(da_src.get("date_added")), _date(di_src.get("date_intl_added")),
+                  _date(da_src.get("date_updated")), _date(di_src.get("date_intl_updated")), _date(base.get("release"))],
+        }
+        bpm = _bpm_range(song["b"])
+        if bpm:
+            song["bl"], song["bh"] = bpm
+        if i and base is not i and int(i.get("version", 0) or 0) != song["o"]:
+            song["oi"] = int(i.get("version", 0) or 0)      # added in a different game version on International
+        if removed_jp:
+            song["x"] = _date(removed_jp) or 1              # removed from Japan (date, or 1 when unknown)
+        if removed_intl:
+            song["xi"] = _date(removed_intl) or 1           # removed from International
+        if base.get("wiki_url"):
+            song["w"] = base["wiki_url"]
+        if u:
+            song["u"] = u
+        kana = base.get("title_kana", "")
+        if re.search("[぀-ヿ]", kana):
+            song["k"] = kana
+        romaji, english = translations.get(base["title"], ("", ""))
+        if not romaji and re.search("[぀-ヿ]", base["title"]) and not re.search("[一-鿿]", base["title"]):
+            romaji = auto_romaji(base["title"])
+        if romaji and romaji != base["title"]:
+            song["r"] = romaji
+        if english and english != base["title"]:
+            song["e"] = english
+        songs.append(song)
+    return songs, genre_names
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -177,11 +373,16 @@ def main():
             sys.exit(f"Not found: {p}\nPass the 'maimai' folder of an otoge-db clone.")
 
     translations = load_translations(HERE / "translations.txt")
+    usa_hidden = load_usa_hidden(HERE / "usa-hidden-songs.json")
     regions = {
         "intl": load_region(data_dir / "music-ex-intl.json", "intl", translations),
         "jp": load_region(data_dir / "music-ex.json", "jp", translations),
     }
-    known = {s["t"] for songs in regions.values() for s in songs}
+    db_songs, genres = load_database(data_dir, translations, usa_hidden)
+    stale = sorted(t for t in usa_hidden if t not in {s["t"] for s in db_songs if s["p"] & 2})
+    if stale:
+        print(f"note: {len(stale)} titles in the USA hidden list are not on the International list, e.g. {stale[:3]}")
+    known = {s["t"] for songs in list(regions.values()) + [db_songs] for s in songs}
     added = append_missing(HERE / "translations.txt", known)
     if added:
         print(f"translations.txt: appended {added} new titles, edit them and rebuild for English names")
@@ -189,42 +390,53 @@ def main():
     if unknown:
         print(f"warning: {len(unknown)} titles in translations.txt are not in the data, e.g. {unknown[:3]}")
 
-    # One shared sprite sheet for every jacket either region uses.
-    names = sorted({s["i"] for songs in regions.values() for s in songs})
+    # One shared sprite sheet for every jacket either page uses.
+    names = sorted({s["i"] for songs in list(regions.values()) + [db_songs] for s in songs})
     index = {n: k for k, n in enumerate(names)}
     cols = math.ceil(math.sqrt(len(names)))
     rows = math.ceil(len(names) / cols)
     sheet = Image.new("RGB", (cols * THUMB, rows * THUMB), (24, 32, 46))
+    missing = 0
     for n, k in index.items():
+        if not (jacket_dir / n).exists():
+            missing += 1                       # leave the cell blank
+            continue
         with Image.open(jacket_dir / n) as im:
             im = im.convert("RGBA").resize((THUMB, THUMB), Image.LANCZOS)
             flat = Image.new("RGB", im.size, (24, 32, 46))
             flat.paste(im, mask=im.getchannel("A"))
             im = flat
         sheet.paste(im, ((k % cols) * THUMB, (k // cols) * THUMB))
+    if missing:
+        print(f"warning: {missing} jackets not found in otoge-db, left blank")
 
-    for songs in regions.values():
+    for songs in list(regions.values()) + [db_songs]:
         for s in songs:
             s["j"] = index[s.pop("i")]
 
-    payload = {
-        "versions": [name for _, name in VERSION_NAMES],
-        "versionStarts": [start for start, _ in VERSION_NAMES],
-        "atlas": {"cols": cols, "rows": rows},
-        "regions": regions,
-    }
+    atlas = {"cols": cols, "rows": rows}
+    versions = {"versions": [name for _, name in VERSION_NAMES], "versionStarts": [start for start, _ in VERSION_NAMES]}
+    # The pair page builds its USA list from the International one in the browser (International minus these titles).
+    pair_payload = {**versions, "atlas": atlas, "regions": regions, "usaHidden": sorted(usa_hidden)}
+    db_payload = {**versions, "atlas": atlas, "genres": genres, "songs": db_songs}
 
     dist = HERE                        # write straight into the repo root, overwriting
     sheet.save(dist / "jackets.webp", "WEBP", quality=WEBP_QUALITY, method=6)
 
-    template = (HERE / "template.html").read_text(encoding="utf-8")
-    blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    blob = blob.replace("</", "<\\/")    # keep the JSON safe inside a <script> tag
-    (dist / "index.html").write_text(template.replace("/*__DATA__*/null", blob), encoding="utf-8")
+    shared_css = (HERE / "shared.css").read_text(encoding="utf-8")
+    shared_js = (HERE / "shared.js").read_text(encoding="utf-8")
+    for template_name, out_name, payload in (("template.html", "index.html", pair_payload),
+                                             ("template-database.html", "database.html", db_payload)):
+        template = (HERE / template_name).read_text(encoding="utf-8")
+        blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        blob = blob.replace("</", "<\\/")    # keep the JSON safe inside a <script> tag
+        page = template.replace("/*__SHARED_CSS__*/", shared_css).replace("/*__SHARED_JS__*/", shared_js)
+        (dist / out_name).write_text(page.replace("/*__DATA__*/null", blob), encoding="utf-8")
 
-    print(f"intl songs: {len(regions['intl'])}   jp songs: {len(regions['jp'])}")
+    print(f"pair finder: intl songs {len(regions['intl'])}, jp songs {len(regions['jp'])}")
+    print(f"database: {len(db_songs)} songs, {sum(len(s['c']) for s in db_songs)} charts")
     print(f"jackets: {len(names)} in a {cols}x{rows} sheet")
-    for f in ("index.html", "jackets.webp"):
+    for f in ("index.html", "database.html", "jackets.webp"):
         print(f"{f}: {(dist / f).stat().st_size / 1024:.0f} KB")
 
 
