@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>maimai Database</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/*__SHARED_CSS__*/
+
+/* Database page only. Filter sections on top, then the same song cards as the pair finder. */
+.fbtn { display: none; }
+.fsec { border-top: 1px solid var(--line); padding-top: 14px; }
+.fsec:first-of-type { border-top: 0; padding-top: 0; }
+.fsec > summary {
+  list-style: none; font-family: var(--font-display); font-weight: 500; font-size: 16px; display: flex; align-items: center; justify-content: space-between;
+}
+.fsec > summary::-webkit-details-marker { display: none; }
+.fbody { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-top: 12px; }
+.dbrange { width: min(100%, 380px); }
+.dbrange .select-wrap select, .dbrange .num { font-size: 20px; padding-block: 8px; }
+.field {
+  min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2);
+  font-size: 16px; min-width: 0; width: 100%;
+}
+.field.sm { width: 104px; }
+.pair { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pair .to { color: var(--muted); font-size: 13px; }
+.mini { background: none; border: 0; padding: 4px 2px; color: var(--accent); cursor: pointer; font-size: 12.5px; text-decoration: underline; min-height: 28px; }
+.flabel-row { display: flex; align-items: baseline; gap: 12px; }
+.fgroup.wide { flex: 1 1 100%; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
+.actions button { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500; }
+.actions .apply { display: none; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* game version popout */
+.pop { position: relative; }
+.popbtn { text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 200px; }
+.popbtn::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); margin-top: -4px; }
+.popbtn[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 4px; }
+.popmenu {
+  position: absolute; z-index: 35; top: calc(100% + 6px); left: 0; width: min(580px, calc(100vw - 48px)); padding: 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+.popmenu .flabel-row { margin-bottom: 8px; }
+
+/* cards */
+.badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.badge { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.badge.hot { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.badge.warn { border-color: var(--d2); color: var(--d2); }
+.crow { display: grid; grid-template-columns: 38px 1fr; gap: 8px; align-items: start; }
+.crow .who { padding-top: 4px; }
+.chip .kv { opacity: 0.85; }
+.chip.off { opacity: 0.32; }
+.chip .sl { font-family: var(--font-body); font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; }
+.info > summary { cursor: pointer; font-size: 13px; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
+.info[open] > summary { margin-bottom: 8px; }
+.info dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 10px; font-size: 13px; }
+.info dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; padding-top: 2px; }
+.info dd { margin: 0; overflow-wrap: anywhere; }
+.info a { color: var(--accent); }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ctable { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; width: 100%; }
+.ctable th, .ctable td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.ctable th { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ctable th:first-child, .ctable td:first-child, .ctable th:last-child, .ctable td:last-child { text-align: left; }
+.ctable td:last-child { white-space: normal; min-width: 90px; }
+
+@media (min-width: 721px) {
+  .fsec > summary { cursor: default; pointer-events: none; }
+}
+@media (max-width: 720px) {
+  .fbtn {
+    display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 16px; cursor: pointer; width: 100%;
+  }
+  .fbtn small { font-weight: 500; color: var(--accent); font-size: 14px; }
+  .fbtn::after { content: ""; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); margin-top: -4px; }
+  .fbtn[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 4px; }
+  .panel { display: none; }
+  .panel.open { display: flex; }
+  .fbody { flex-direction: column; gap: 16px; }
+  .fsec > summary { min-height: 44px; cursor: pointer; }
+  .fsec > summary::after { content: ""; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; }
+  .fsec[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  .fsec[open] > summary { margin-bottom: -2px; }
+  .actions { position: sticky; bottom: 0; background: var(--surface); margin: 0 -14px -14px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); border-radius: 0 0 14px 14px; }
+  .actions button { flex: 1 1 0; min-height: 48px; }
+  .actions .apply { display: block; flex: 2 1 0; }
+  .dbrange { width: 100%; }
+  .popbtn { min-width: 0; }
+  .popmenu { position: static; width: 100%; margin-top: 6px; box-shadow: none; background: var(--surface-2); }
+  .field.sm { width: 100%; flex: 1 1 0; }
+  .pair { flex-wrap: nowrap; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav" aria-label="Pages">
+    <a href="index.html">Pair finder</a>
+    <a href="database.html" aria-current="page">Database</a>
+  </nav>
+  <header class="head">
+    <h1>maimai Database</h1>
+    <p>Browse every maimai chart from Otoge DB. Filter by level or constant, version, genre, BPM, note counts, charter, dates and more, and search by title in romaji, kana, kanji or English.</p>
+  </header>
+
+  <button class="fbtn" id="fbtn" type="button" aria-expanded="false" aria-controls="panel"><span>Filters <small id="fcount"></small></span></button>
+
+  <section class="panel" id="panel" aria-label="Filters">
+    <details class="fsec" open>
+      <summary>Region</summary>
+      <div class="fbody">
+        <div class="fgroup" role="radiogroup" aria-label="Game version">
+          <span>Version</span>
+          <div class="chiprow">
+            <label class="toggle"><input type="radio" name="region" value="usa"><span title="International version as released in the USA">USA</span></label>
+            <label class="toggle"><input type="radio" name="region" value="intl"><span title="All International version songs, including ones the USA release does not have">International</span></label>
+            <label class="toggle"><input type="radio" name="region" value="jp"><span>Japan</span></label>
+          </div>
+        </div>
+        <div class="fgroup" role="radiogroup" aria-label="Removed songs">
+          <span>Removed songs</span>
+          <div class="chiprow">
+            <label class="toggle"><input type="radio" name="removed" value="hide"><span>Hide</span></label>
+            <label class="toggle"><input type="radio" name="removed" value="show"><span>Include</span></label>
+            <label class="toggle"><input type="radio" name="removed" value="only"><span>Only removed</span></label>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fsec" open>
+      <summary>Difficulty</summary>
+      <div class="fbody">
+        <div class="fgroup" role="radiogroup" aria-label="Filter by">
+          <span>Filter by</span>
+          <div class="chiprow">
+            <label class="toggle"><input type="radio" name="mode" value="any"><span>Any</span></label>
+            <label class="toggle"><input type="radio" name="mode" value="level"><span>Level (12, 12+)</span></label>
+            <label class="toggle"><input type="radio" name="mode" value="const"><span>Constant (12.4)</span></label>
+          </div>
+        </div>
+        <div class="fgroup" id="spanGroup" role="radiogroup" aria-label="Range or single value">
+          <span>Value</span>
+          <div class="chiprow">
+            <label class="toggle"><input type="radio" name="span" value="single"><span>Single value</span></label>
+            <label class="toggle"><input type="radio" name="span" value="range"><span>Range (12 to 12+)</span></label>
+          </div>
+        </div>
+        <div class="fgroup dbrange" id="rangeGroup">
+          <span id="rangeLabel">Level</span>
+          <div class="range" id="range"></div>
+        </div>
+        <div class="fgroup">
+          <span>Chart type</span>
+          <div class="chiprow">
+            <label class="toggle"><input type="checkbox" id="tStd"><span>Standard</span></label>
+            <label class="toggle"><input type="checkbox" id="tDx"><span>DX</span></label>
+            <label class="toggle"><input type="checkbox" id="tUtage"><span>Utage</span></label>
+          </div>
+        </div>
+        <div class="fgroup">
+          <span>Difficulty</span>
+          <div class="chiprow" id="slots"></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fsec">
+      <summary>Song</summary>
+      <div class="fbody">
+        <div class="fgroup">
+          <span class="flabel" id="vlabel">Game version</span>
+          <div class="pop" id="vpop">
+            <button type="button" class="field popbtn" id="vbtn" aria-haspopup="true" aria-expanded="false" aria-labelledby="vlabel vsum"><span id="vsum">All versions</span></button>
+            <div class="popmenu" id="vmenu" role="group" aria-labelledby="vlabel" hidden>
+              <div class="flabel-row"><button class="mini" type="button" data-all="v">All</button><button class="mini" type="button" data-none="v">None</button></div>
+              <div class="chiprow" id="versions"></div>
+            </div>
+          </div>
+        </div>
+        <div class="fgroup wide">
+          <div class="flabel-row"><span class="flabel">Genre</span><button class="mini" type="button" data-all="g">All</button><button class="mini" type="button" data-none="g">None</button></div>
+          <div class="chiprow" id="genres"></div>
+        </div>
+        <div class="fgroup">
+          <label class="flabel" for="utag">Utage tag</label>
+          <select class="field" id="utag"></select>
+        </div>
+        <div class="fgroup">
+          <label class="flabel" for="fKey">Unlockable songs</label>
+          <select class="field tri" id="fKey" data-flag="key"></select>
+        </div>
+        <div class="fgroup">
+          <label class="flabel" for="fNew">New / old songs</label>
+          <select class="field" id="fNew"></select>
+        </div>
+        <div class="fgroup">
+          <label class="flabel" for="fBuddy">Buddy (2 player) chart</label>
+          <select class="field tri" id="fBuddy" data-flag="buddy"></select>
+        </div>
+        <div class="fgroup">
+          <label class="flabel" for="fLong">Long song</label>
+          <select class="field tri" id="fLong" data-flag="long"></select>
+        </div>
+      </div>
+    </details>
+
+    <details class="fsec">
+      <summary>Chart details</summary>
+      <div class="fbody">
+        <div class="fgroup">
+          <span>BPM between</span>
+          <div class="pair"><input class="field sm" id="bpmLo" type="number" inputmode="numeric" min="0" placeholder="min" aria-label="Minimum BPM"><span class="to">and</span><input class="field sm" id="bpmHi" type="number" inputmode="numeric" min="0" placeholder="max" aria-label="Maximum BPM"></div>
+        </div>
+        <div class="fgroup">
+          <span>Note count</span>
+          <div class="pair">
+            <select class="field" id="nkind" style="width:auto" aria-label="Which note count"></select>
+            <input class="field sm" id="nLo" type="number" inputmode="numeric" min="0" placeholder="min" aria-label="Minimum note count"><span class="to">to</span><input class="field sm" id="nHi" type="number" inputmode="numeric" min="0" placeholder="max" aria-label="Maximum note count">
+          </div>
+        </div>
+        <div class="fgroup">
+          <label class="flabel" for="designer">Chart designer</label>
+          <input class="field" id="designer" type="search" list="designers" placeholder="Name (any chart)" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <datalist id="designers"></datalist>
+        </div>
+      </div>
+    </details>
+
+    <details class="fsec">
+      <summary>Dates</summary>
+      <div class="fbody">
+        <div class="fgroup">
+          <label class="flabel" for="dkind">Date to filter on</label>
+          <select class="field" id="dkind" style="width:auto">
+            <option value="added">Added to this region</option>
+            <option value="updated">Last updated in this region</option>
+            <option value="release">Release date (when listed)</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <span>Between</span>
+          <div class="pair"><input class="field" id="dFrom" type="date" aria-label="From date" style="width:auto"><span class="to">and</span><input class="field" id="dTo" type="date" aria-label="To date" style="width:auto"></div>
+        </div>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button type="button" id="reset">Reset filters</button>
+      <button type="button" class="apply" id="apply">Show results</button>
+    </div>
+  </section>
+
+  <section aria-live="polite" id="results">
+    <div class="bar">
+      <p class="count" id="count"></p>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Search" aria-label="Search title or artist, romaji or English works" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="sortbox">
+          <select id="sort" aria-label="Sort songs"></select>
+          <button type="button" id="dir" class="iconbtn"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid" id="grid"></div>
+    <div style="display:flex;justify-content:center;margin-top:16px"><button class="more" id="more" type="button" hidden>Show more</button></div>
+    <div id="empty" class="empty" hidden></div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+/*__SHARED_JS__*/
+
+//#region database core
+// Pure filtering logic, no DOM. Song: see build.py (load_database). Region 0 = Japan, 1 = International.
+// A region chart: { type 0 std / 1 DX / 2 utage, slot 0..4, lab (level label), k (constant|null), v (level number), des, n ([total,tap,hold,slide,touch,break]|0), lr }
+const F_KEY = [1, 2], F_BUDDY = 4, F_LONG = 8;
+// ri: which data a region reads (0 Japan, 1 International; the USA uses the International levels). bit: its presence bit in song.p.
+const REGIONS = {
+  usa:  { ri: 1, bit: 4, name: "USA" },
+  intl: { ri: 1, bit: 2, name: "International" },
+  jp:   { ri: 0, bit: 1, name: "Japan" },
+};
+
+function regionCharts(s, ri) {
+  const cache = s._rc || (s._rc = [null, null]);
+  if (cache[ri]) return cache[ri];
+  const out = [];
+  for (const c of s.c) {
+    const lab = ri ? c[4] : c[2];
+    if (!lab) continue;
+    out.push({ type: c[0], slot: c[1], lab, k: ri ? c[5] : c[3], v: levelValue(lab), des: c[6], n: c[7], lr: c[8] });
+  }
+  return (cache[ri] = out);
+}
+
+function chartOk(c, f) {
+  if (!f.types[c.type]) return false;
+  if (c.type < 2 && !f.slots[c.slot]) return false;
+  if (f.mode === "level" && (c.v < f.lo || c.v > f.hi)) return false;
+  if (f.mode === "const" && (c.k == null || c.k < f.lo - 1e-9 || c.k > f.hi + 1e-9)) return false;
+  if (f.notesOn) {
+    const n = c.n ? c.n[f.nkind] : null;
+    if (n == null || (f.nLo != null && n < f.nLo) || (f.nHi != null && n > f.nHi)) return false;
+  }
+  if (f.des && !c.des.toLowerCase().includes(f.des)) return false;
+  return true;
+}
+
+function songOk(s, f) {
+  if (!(s.p & f.bit)) return false;
+  const gone = f.ri ? s.xi : s.x;
+  if (f.removed === "hide" && gone) return false;
+  if (f.removed === "only" && !gone) return false;
+  const vi = f.ri ? s.vii : s.vi;
+  if (f.vOff.has(vi) || f.gOff.has(s.g)) return false;
+  if (f.newMode !== "any" && ((vi >= f.newFrom) !== (f.newMode === "new"))) return false;
+  if (f.utag && !(s.u && s.u[0] === f.utag)) return false;
+  for (const [mode, bits] of f.flags) if (mode !== "any" && (mode === "yes") !== !!(s.f & bits)) return false;
+  if (f.bpmLo != null || f.bpmHi != null) {
+    if (s.bh == null) return false;
+    if (f.bpmLo != null && s.bh < f.bpmLo) return false;
+    if (f.bpmHi != null && s.bl > f.bpmHi) return false;
+  }
+  if (f.dFrom != null || f.dTo != null) {
+    const d = s.d[f.dIdx];
+    if (!d || (f.dFrom != null && d < f.dFrom) || (f.dTo != null && d > f.dTo)) return false;
+  }
+  return true;
+}
+
+// f.chartFilter says whether any chart-level filter is on; when it is off every chart counts as a hit.
+function findSongs(songs, f, match) {
+  const out = [];
+  for (const s of songs) {
+    if (!songOk(s, f) || !match(s)) continue;
+    const cs = regionCharts(s, f.ri);
+    const hits = f.chartFilter ? cs.filter((c) => chartOk(c, f)) : cs;
+    if (hits.length) out.push({ s, cs, hits });
+  }
+  return out;
+}
+
+// Sort keys. Songs with no value for the key always go last, whichever way the list runs.
+const SORTS = {
+  added:    { label: "Date added",       desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => m.s.d[f.ri ? 1 : 0] || null },
+  updated:  { label: "Date updated",     desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => m.s.d[f.ri ? 3 : 2] || null },
+  version:  { label: "Game version",     desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => (f.ri && m.s.oi != null ? m.s.oi : m.s.o) },
+  title:    { label: "Title",            desc: false, dir: ["Z to A", "A to Z"],               key: (m) => m.s.t, text: true },
+  artist:   { label: "Artist",           desc: false, dir: ["Z to A", "A to Z"],               key: (m) => m.s.a, text: true },
+  // The highest-constant chart among the charts that match the filters.
+  difficulty: { label: "Difficulty",     desc: true,  dir: ["Hardest first", "Easiest first"], key: (m) => Math.max(...m.hits.map((c) => (c.k != null ? c.k : c.v))) },
+  bpm:      { label: "BPM",              desc: true,  dir: ["Fastest first", "Slowest first"], key: (m) => m.s.bh ?? null },
+  notes:    { label: "Note count",       desc: true,  dir: ["Most first", "Fewest first"],     key: (m, f) => { const n = m.hits.map((c) => (c.n ? c.n[f.nkind] : null)).filter((v) => v != null); return n.length ? Math.max(...n) : null; } },
+  random:   { label: "Random",           random: true },
+};
+
+const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc, f.seed);
+//#endregion
+
+(function () {
+  const PAGE = 60;
+  const versionName = versionNamer(DATA);
+  const songs = DATA.songs;
+  // The game version a song was added in can differ between Japan and International: vi is Japan's, vii International's.
+  const versionIdx = (code) => DATA.versionStarts.reduce((idx, start, i) => (code >= start ? i : idx), 0);
+  songs.forEach((s) => { s.vi = versionIdx(s.o); s.vii = s.oi != null ? versionIdx(s.oi) : s.vi; s.lp = ((s.p & 3) & ~(s.x ? 1 : 0) & ~(s.xi ? 2 : 0)) || (s.p & 3); });
+
+  // Level choices and constant bounds come from the data (Standard and DX only; utage levels carry a "?").
+  const allCharts = songs.flatMap((s) => s.c.filter((c) => c[0] < 2));
+  const levels = [...new Set(allCharts.flatMap((c) => [c[2], c[4]]).filter(Boolean))].sort((x, y) => levelValue(x) - levelValue(y));
+  const consts = allCharts.flatMap((c) => [c[3], c[5]]).filter((v) => v != null);
+  const CMIN = Math.floor(Math.min(...consts) * 10) / 10, CMAX = Math.ceil(Math.max(...consts) * 10) / 10;
+  const usedVersions = [...new Set(songs.flatMap((s) => [s.vi, s.vii]))].sort((a, b) => a - b);
+  const usedGenres = [...new Set(songs.map((s) => s.g))].sort((a, b) => a - b);
+  const utageTags = {};
+  songs.forEach((s) => { if (s.u && s.u[0]) utageTags[s.u[0]] = (utageTags[s.u[0]] || 0) + 1; });
+  const designers = [...new Set(songs.flatMap((s) => s.c.map((c) => c[6])).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  // "New" songs are the ones from the region's current game version and the one before it (what the rating
+  // system counts as new); anything from a later version counts too. The current version is the latest one with
+  // a real batch of songs in that region (at least MIN_BATCH), so a single early-released song from the next
+  // version does not move it. All of this comes from the data, so it follows every rebuild.
+  const MIN_BATCH = 10;
+  const latestVersion = {};
+  for (const [key, R] of Object.entries(REGIONS)) {
+    const count = {};
+    songs.forEach((s) => { if ((s.p & R.bit) && !(R.ri ? s.xi : s.x)) { const v = R.ri ? s.vii : s.vi; count[v] = (count[v] || 0) + 1; } });
+    latestVersion[key] = Math.max(0, ...Object.keys(count).map(Number).filter((v) => count[v] >= MIN_BATCH));
+  }
+  const newFrom = Object.fromEntries(Object.entries(latestVersion).map(([k, v]) => [k, Math.max(0, v - 1)]));
+  const newNames = (key) => [latestVersion[key], newFrom[key]].filter((v, i, a) => a.indexOf(v) === i).map((i) => DATA.versions[i]).join(", ");
+  const NOTE_KINDS = ["Total notes", "Tap", "Hold", "Slide", "Touch", "Break"];
+
+  const defaults = () => ({
+    region: "usa", removed: "hide",
+    mode: "any", span: "single", lv: { lo: "13", hi: "13" }, cv: { lo: 13, hi: 13 },
+    std: true, dx: true, utage: true, slots: [true, true, true, true, true],
+    vOff: [], gOff: [], utag: "", key: "any", isnew: "any", buddy: "any", long: "any",
+    bpmLo: "", bpmHi: "", nkind: 0, nLo: "", nHi: "", designer: "", dkind: "added", dFrom: "", dTo: "",
+    sort: "added", desc: true, q: "",
+  });
+  let seed = Math.floor(Math.random() * 4294967296);   // for the Random sort; Shuffle picks a new one
+  const state = defaults();
+  const KEY = "maimai-database-v1";
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && typeof saved === "object") Object.assign(state, saved, { q: "" });
+  } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  // Saved state from an older build may name levels, versions or sorts that no longer exist.
+  const D = defaults();
+  if (state.sort === "hardest" || state.sort === "easiest") state.sort = "difficulty";
+  if (!SORTS[state.sort]) { state.sort = D.sort; state.desc = D.desc; }
+  if (typeof state.desc !== "boolean") state.desc = !!SORTS[state.sort].desc;
+  if (!["any", "new", "old"].includes(state.isnew)) state.isnew = "any";
+  if (!REGIONS[state.region]) state.region = D.region;
+  for (const k of ["lv"]) if (!state[k] || !levels.includes(state[k].lo) || !levels.includes(state[k].hi)) state[k] = D[k];
+  if (!state.cv || !(state.cv.lo <= state.cv.hi)) state.cv = D.cv;
+  if (!Array.isArray(state.slots) || state.slots.length !== 5) state.slots = D.slots;
+  if (!Array.isArray(state.vOff)) state.vOff = []; if (!Array.isArray(state.gOff)) state.gOff = [];
+  if (state.utag && !utageTags[state.utag]) state.utag = "";
+  if (!NOTE_KINDS[state.nkind]) state.nkind = 0;
+
+  // ---- build the static controls ----
+  const levelOpts = levels.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+  $("range").innerHTML = `
+    <div class="select-wrap lv"><select data-k="lv" data-end="lo" data-what="level">${levelOpts}</select></div>
+    <span class="to lv">to</span>
+    <div class="select-wrap lv"><select data-k="lv" data-end="hi" data-what="level">${levelOpts}</select></div>
+    <input class="num cn" type="number" inputmode="decimal" step="0.1" min="${CMIN}" max="${CMAX}" data-k="cv" data-end="lo" data-what="constant">
+    <span class="to cn">to</span>
+    <input class="num cn" type="number" inputmode="decimal" step="0.1" min="${CMIN}" max="${CMAX}" data-k="cv" data-end="hi" data-what="constant">`;
+  $("slots").innerHTML = SLOT_NAMES.map((n, i) => `<label class="toggle"><input type="checkbox" data-slot="${i}"><span>${n}</span></label>`).join("");
+  $("versions").innerHTML = usedVersions.map((i) => `<label class="toggle"><input type="checkbox" data-v="${i}"><span>${esc(DATA.versions[i])}</span></label>`).join("");
+  $("genres").innerHTML = usedGenres.map((i) => `<label class="toggle"><input type="checkbox" data-g="${i}"><span>${esc(DATA.genres[i])}</span></label>`).join("");
+  $("utag").innerHTML = `<option value="">Any</option>` + Object.keys(utageTags).sort((a, b) => utageTags[b] - utageTags[a]).map((k) => `<option value="${esc(k)}">${esc(k)} (${utageTags[k]})</option>`).join("");
+  document.querySelectorAll("select.tri").forEach((el) => { el.innerHTML = `<option value="any">Any</option><option value="yes">Yes</option><option value="no">No</option>`; });
+  $("nkind").innerHTML = NOTE_KINDS.map((n, i) => `<option value="${i}">${n}</option>`).join("");
+  $("designers").innerHTML = designers.map((d) => `<option value="${esc(d)}"></option>`).join("");
+  $("sort").innerHTML = Object.entries(SORTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
+
+  const active = () => (state.span === "single" ? { lo: state[state.mode === "const" ? "cv" : "lv"].lo, hi: state[state.mode === "const" ? "cv" : "lv"].lo } : state[state.mode === "const" ? "cv" : "lv"]);
+  const num = (v) => { if (v === "" || v == null) return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+  const dateNum = (v) => (v ? Number(String(v).replace(/-/g, "")) : null);
+  const fmtDate = (n) => (n ? `${String(n).slice(0, 4)}-${String(n).slice(4, 6)}-${String(n).slice(6)}` : "");
+
+  // Turn the UI state into the plain object findSongs() wants.
+  function compile() {
+    const { ri, bit } = REGIONS[state.region];
+    const r = active();
+    const f = {
+      ri, bit, region: state.region, removed: state.removed, newMode: state.isnew, newFrom: newFrom[state.region], seed, vOff: new Set(state.vOff), gOff: new Set(state.gOff), utag: state.utag,
+      types: [state.std, state.dx, state.utage], slots: state.slots, mode: state.mode,
+      lo: state.mode === "level" ? levelValue(r.lo) : r.lo, hi: state.mode === "level" ? levelValue(r.hi) : r.hi,
+      nkind: state.nkind, nLo: num(state.nLo), nHi: num(state.nHi), des: state.designer.trim().toLowerCase(),
+      flags: [[state.key, F_KEY[ri]], [state.buddy, F_BUDDY], [state.long, F_LONG]],
+      bpmLo: num(state.bpmLo), bpmHi: num(state.bpmHi),
+      dIdx: state.dkind === "release" ? 4 : state.dkind === "updated" ? (ri ? 3 : 2) : (ri ? 1 : 0), dFrom: dateNum(state.dFrom), dTo: dateNum(state.dTo),
+    };
+    f.notesOn = f.nLo != null || f.nHi != null;
+    f.chartFilter = f.mode !== "any" || !state.std || !state.dx || !state.utage || state.slots.some((s) => !s) || f.notesOn || !!f.des;
+    return f;
+  }
+
+  // How many filter groups differ from their default, shown on the phone's "Filters" button.
+  function activeFilters() {
+    const f = compile();
+    return [
+      state.removed !== "hide", state.mode !== "any",
+      !(state.std && state.dx && state.utage), state.slots.some((s) => !s), state.vOff.length > 0, state.gOff.length > 0, !!state.utag,
+      state.key !== "any", state.isnew !== "any", state.buddy !== "any", state.long !== "any",
+      f.bpmLo != null || f.bpmHi != null, f.notesOn, !!f.des, f.dFrom != null || f.dTo != null,
+    ].filter(Boolean).length;
+  }
+
+  function syncControls() {
+    const constMode = state.mode === "const", single = state.span === "single", anyMode = state.mode === "any";
+    document.querySelectorAll("select[data-k]").forEach((el) => { el.value = state[el.dataset.k][el.dataset.end]; });
+    document.querySelectorAll("input.num").forEach((el) => { el.value = state[el.dataset.k][el.dataset.end].toFixed(1); });
+    document.querySelectorAll("#range .lv, #range .cn").forEach((el) => {
+      const wrongKind = el.classList.contains("lv") ? constMode : !constMode;
+      const highPart = el.classList.contains("to") || el.dataset.end === "hi" || !!el.querySelector('[data-end="hi"]');
+      el.hidden = wrongKind || (single && highPart);
+    });
+    $("range").classList.toggle("single", single);
+    $("rangeGroup").hidden = anyMode; $("spanGroup").hidden = anyMode;
+    $("rangeLabel").textContent = constMode ? "Chart constant" : "Chart level";
+    document.querySelectorAll("[data-what]").forEach((el) => {
+      const side = single ? "" : (el.dataset.end === "lo" ? "lowest " : "highest ");
+      el.setAttribute("aria-label", `${side}${el.dataset.what}`);
+    });
+    for (const name of ["region", "removed", "mode", "span"]) {
+      document.querySelectorAll(`input[name="${name}"]`).forEach((r) => { r.checked = r.value === state[name]; });
+    }
+    $("fNew").innerHTML = `<option value="any">Any</option><option value="new">New (${esc(newNames(state.region))})</option><option value="old">Old (all other versions)</option>`;
+    $("fNew").value = state.isnew;
+    const vOn = usedVersions.filter((i) => !state.vOff.includes(i));
+    $("vsum").textContent = vOn.length === usedVersions.length ? "All versions" : !vOn.length ? "None selected" :
+      vOn.length <= 2 ? vOn.map((i) => DATA.versions[i]).join(", ") : `${vOn.length} of ${usedVersions.length} versions`;
+    $("tStd").checked = state.std; $("tDx").checked = state.dx; $("tUtage").checked = state.utage;
+    document.querySelectorAll("input[data-slot]").forEach((el) => { el.checked = !!state.slots[el.dataset.slot]; });
+    document.querySelectorAll("input[data-v]").forEach((el) => { el.checked = !state.vOff.includes(+el.dataset.v); });
+    document.querySelectorAll("input[data-g]").forEach((el) => { el.checked = !state.gOff.includes(+el.dataset.g); });
+    $("utag").value = state.utag;
+    $("fKey").value = state.key; $("fBuddy").value = state.buddy; $("fLong").value = state.long;
+    $("bpmLo").value = state.bpmLo; $("bpmHi").value = state.bpmHi;
+    $("nkind").value = state.nkind; $("nLo").value = state.nLo; $("nHi").value = state.nHi;
+    $("designer").value = state.designer; $("dkind").value = state.dkind; $("dFrom").value = state.dFrom; $("dTo").value = state.dTo;
+    $("sort").value = state.sort;
+    paintSortButton($("dir"), SORTS[state.sort], state.desc);
+  }
+
+  // ---- cards ----
+  const ver = (s, ri) => (ri && s.oi != null ? s.oi : s.o);
+  const chip = (c, dim) => {
+    if (c.type === 2) return `<span class="chip du${dim ? " off" : ""}" title="Utage ${esc(c.lab)}">${esc(c.lab)}</span>`;
+    const k = c.k != null ? c.k.toFixed(1) : "";
+    return `<span class="chip d${c.slot}${c.type === 1 ? " dx" : ""}${dim ? " off" : ""}" title="${c.type ? "DX" : "Standard"} ${SLOT_NAMES[c.slot]} ${esc(c.lab)}${k ? " (" + k + ")" : ""}"><span class="sl">${SLOT_SHORT[c.slot]}</span>${esc(c.lab)}${k ? ` <span class="kv">${k}</span>` : ""}</span>`;
+  };
+  const badge = (t, cls = "") => `<span class="badge ${cls}">${t}</span>`;
+
+  function card(m, f) {
+    const { s, cs, hits } = m;
+    const hit = new Set(hits);
+    const gone = f.ri ? s.xi : s.x;
+    const rows = [[0, "STD"], [1, "DX"], [2, "UTA"]].map(([type, name]) => {
+      const list = cs.filter((c) => c.type === type).sort((x, y) => x.slot - y.slot);
+      return list.length ? `<div class="crow"><span class="who">${name}</span><span class="chips">${list.map((c) => chip(c, f.chartFilter && !hit.has(c))).join("")}</span></div>` : "";
+    }).join("");
+    const badges = [
+      (f.ri ? s.vii : s.vi) >= f.newFrom ? badge("NEW", "hot") : "", s.f & F_KEY[f.ri] ? badge("Key") : "", s.f & F_BUDDY ? badge("Buddy") : "", s.f & F_LONG ? badge("Long") : "",
+      s.u && s.u[0] ? badge(`Utage ${esc(s.u[0])}`) : "",
+      s.lp === 1 ? badge("Japan only") : s.lp === 2 ? badge("Intl only") : "",
+      f.region === "intl" && !(s.p & 4) ? badge("Not in USA") : "",
+      gone ? badge(`Removed ${gone > 1 ? fmtDate(gone) : ""}`, "warn") : "",
+    ].join("");
+    return `<article class="song">
+      <div class="top">${jacketHTML(s, DATA.atlas)}<div class="meta">${titleHTML(s)}<p class="artist">${esc(s.a)}</p><p class="sub">${esc(DATA.genres[s.g])} &middot; BPM ${esc(s.b || "?")} &middot; ${esc(versionName(ver(s, f.ri)))}</p>${badges ? `<div class="badges">${badges}</div>` : ""}</div></div>
+      <div class="charts">${rows}</div>
+      <details class="info" data-i="${m.i}"><summary>Details</summary><div class="infobody"></div></details>
+    </article>`;
+  }
+
+  // The details panel is filled in the first time it opens, so a long result list stays light.
+  function infoHTML(s) {
+    const L = (c, ri) => { const lab = ri ? c[4] : c[2], k = ri ? c[5] : c[3]; return lab ? `${esc(lab)}${k != null ? ` (${k.toFixed(1)})` : ""}` : "&ndash;"; };
+    const rows = s.c.slice().sort((x, y) => x[0] - y[0] || x[1] - y[1]).flatMap((c) => {
+      const name = c[0] === 2 ? "Utage" : `${c[0] ? "DX" : "STD"} ${SLOT_SHORT[c[1]]}`;
+      const n = (a) => (a ? a.map((v) => `<td>${v || ""}</td>`).join("") : `<td colspan="6" style="text-align:center">&ndash;</td>`);
+      const out = [`<tr><td>${name}</td><td>${L(c, 0)}</td><td>${L(c, 1)}</td>${n(c[7])}<td>${esc(c[6] || "")}</td></tr>`];
+      if (c[8]) out.push(`<tr><td>&nbsp;&nbsp;Left</td><td></td><td></td>${n(c[8][0])}<td></td></tr>`, `<tr><td>&nbsp;&nbsp;Right</td><td></td><td></td>${n(c[8][1])}<td></td></tr>`);
+      return out;
+    }).join("");
+    const dl = [
+      ["Genre", esc(DATA.genres[s.g])],
+      ["Version", s.oi != null ? `Japan ${esc(versionName(s.o))} &middot; International ${esc(versionName(s.oi))}` : esc(versionName(s.o))],
+      ["BPM", esc(s.b || "?")],
+      ["Added", `Japan ${fmtDate(s.d[0]) || "&ndash;"} &middot; International ${fmtDate(s.d[1]) || "&ndash;"}`],
+      s.d[2] || s.d[3] ? ["Updated", `Japan ${fmtDate(s.d[2]) || "&ndash;"} &middot; International ${fmtDate(s.d[3]) || "&ndash;"}`] : null,
+      s.d[4] ? ["Release", fmtDate(s.d[4])] : null,
+      s.u && s.u[1] ? ["Utage note", esc(s.u[1])] : null,
+      s.w ? ["Wiki", `<a href="${esc(s.w)}" target="_blank" rel="noopener">Open page</a>`] : null,
+    ].filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    return `<dl>${dl}</dl><div class="scroll"><table class="ctable"><thead><tr><th>Chart</th><th>Japan</th><th>Intl</th><th>Notes</th><th>Tap</th><th>Hold</th><th>Slide</th><th>Touch</th><th>Break</th><th>Designer</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  // ---- render ----
+  let shown = PAGE, current = [], filters = null;
+  function run() {
+    filters = compile();
+    const all = findSongs(songs, filters, makeMatcher(state.q));
+    current = sortSongs(all, filters, state.sort, state.desc);
+    current.forEach((m, i) => { m.i = i; });
+  }
+  function render(append) {
+    if (!append) run();
+    const f = filters;
+    const bit = f.bit, regionName = REGIONS[f.region].name;
+    const charts = current.reduce((n, m) => n + m.hits.length, 0);
+    $("count").innerHTML = `<b>${current.length}</b> ${current.length === 1 ? "song" : "songs"}` +
+      (f.chartFilter ? ` <span style="color:var(--muted);font-weight:400;font-size:14px">&middot; ${charts} matching ${charts === 1 ? "chart" : "charts"}</span>` : "");
+    const from = append ? $("grid").children.length : 0;
+    const html = current.slice(from, shown).map((m) => card(m, f)).join("");
+    if (append) $("grid").insertAdjacentHTML("beforeend", html); else $("grid").innerHTML = html;
+    $("more").hidden = current.length <= shown;
+    $("more").textContent = `Show more (${current.length - shown} left)`;
+    const empty = $("empty");
+    empty.hidden = current.length > 0;
+    if (!current.length) empty.innerHTML = `<strong>No songs match</strong>${state.q.trim() ? "Try a different search, or " : "Try "}loosening a filter.`;
+    const n = activeFilters();
+    $("fcount").textContent = n ? `· ${n} active` : "";
+    $("apply").textContent = `Show ${current.length} ${current.length === 1 ? "song" : "songs"}`;
+    const regionTotal = songs.filter((s) => s.p & bit).length;
+    $("foot").innerHTML = `${regionTotal} songs in the ${regionName} data (removed songs included). ${f.region === "usa" ? "USA is the International list without the songs the USA release does not have (list kept by <a href=\"https://github.com/zetaraku/arcade-songs-fetch\" target=\"_blank\" rel=\"noopener\">zetaraku</a>), with International levels. " : ""}Levels and constants shown are the ${f.region === "usa" ? "International" : regionName} ones; the Details panel lists both regions. Tap or hover a Japanese title for its romaji and English. The English titles are unofficial translations. Song data from <a href="https://github.com/zvuc/otoge-db" target="_blank" rel="noopener">Otoge DB</a>, chart constants are community estimates. Jackets belong to SEGA.`;
+  }
+  const update = () => { shown = PAGE; save(); syncControls(); render(); };
+
+  // ---- events ----
+  // Keep each range ordered. A range that was a single value stays single while its low end moves.
+  function setEnd(key, end, value) {
+    const r = state[key], cmp = key === "cv" ? (x, y) => x - y : (x, y) => levelValue(x) - levelValue(y);
+    if (state.span === "single") { r.lo = r.hi = value; return; }
+    const wasSingle = r.lo === r.hi;
+    r[end] = value;
+    if (end === "lo" && (wasSingle || cmp(r.lo, r.hi) > 0)) r.hi = r.lo;
+    if (end === "hi" && cmp(r.lo, r.hi) > 0) r.lo = r.hi;
+  }
+  document.querySelectorAll("select[data-k]").forEach((el) => el.addEventListener("change", (e) => { setEnd(el.dataset.k, el.dataset.end, e.target.value); update(); }));
+  document.querySelectorAll("input.num").forEach((el) => el.addEventListener("change", (e) => {
+    let v = parseFloat(e.target.value);
+    if (!Number.isFinite(v)) { syncControls(); return; }
+    setEnd(el.dataset.k, el.dataset.end, Math.min(CMAX, Math.max(CMIN, Math.round(v * 10) / 10))); update();
+  }));
+  for (const name of ["region", "removed", "mode", "span"]) {
+    document.querySelectorAll(`input[name="${name}"]`).forEach((r) => r.addEventListener("change", (e) => { state[name] = e.target.value; update(); }));
+  }
+  $("tStd").addEventListener("change", (e) => { state.std = e.target.checked; update(); });
+  $("tDx").addEventListener("change", (e) => { state.dx = e.target.checked; update(); });
+  $("tUtage").addEventListener("change", (e) => { state.utage = e.target.checked; update(); });
+  document.querySelectorAll("input[data-slot]").forEach((el) => el.addEventListener("change", (e) => { state.slots[+el.dataset.slot] = e.target.checked; update(); }));
+  const offList = (key) => (key === "v" ? "vOff" : "gOff");
+  document.querySelectorAll("input[data-v], input[data-g]").forEach((el) => el.addEventListener("change", (e) => {
+    const key = el.dataset.v != null ? "v" : "g", id = +el.dataset[key], list = state[offList(key)];
+    const at = list.indexOf(id);
+    if (e.target.checked && at >= 0) list.splice(at, 1);
+    if (!e.target.checked && at < 0) list.push(id);
+    update();
+  }));
+  document.querySelectorAll("[data-all], [data-none]").forEach((b) => b.addEventListener("click", () => {
+    const key = b.dataset.all || b.dataset.none;
+    state[offList(key)] = b.dataset.none ? (key === "v" ? usedVersions : usedGenres).slice() : [];
+    update();
+  }));
+  $("utag").addEventListener("change", (e) => { state.utag = e.target.value; update(); });
+  document.querySelectorAll("select.tri").forEach((el) => el.addEventListener("change", (e) => { state[el.dataset.flag] = e.target.value; update(); }));
+  $("fNew").addEventListener("change", (e) => { state.isnew = e.target.value; update(); });
+  for (const id of ["bpmLo", "bpmHi", "nLo", "nHi", "designer", "dFrom", "dTo"]) {
+    $(id).addEventListener("input", (e) => { state[id] = e.target.value; shown = PAGE; save(); render(); });
+  }
+  $("nkind").addEventListener("change", (e) => { state.nkind = +e.target.value; update(); });
+  $("dkind").addEventListener("change", (e) => { state.dkind = e.target.value; update(); });
+  $("sort").addEventListener("change", (e) => {
+    state.sort = e.target.value; state.desc = !!SORTS[state.sort].desc;
+    seed = Math.floor(Math.random() * 4294967296); update();
+  });
+  // The button reverses the order, or, with the Random sort, reshuffles.
+  $("dir").addEventListener("click", () => {
+    if (SORTS[state.sort].random) seed = Math.floor(Math.random() * 4294967296); else state.desc = !state.desc;
+    update();
+  });
+  $("q").addEventListener("input", (e) => { state.q = e.target.value; shown = PAGE; render(); });
+  $("more").addEventListener("click", () => { shown += PAGE; render(true); });
+  $("reset").addEventListener("click", () => {
+    const keep = { sort: state.sort, desc: state.desc, region: state.region, q: state.q };
+    Object.assign(state, defaults(), keep); update();
+  });
+  document.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!d.classList || !d.classList.contains("info") || !d.open) return;
+    const body = d.querySelector(".infobody");
+    if (!body.firstChild && current[+d.dataset.i]) body.innerHTML = infoHTML(current[+d.dataset.i].s);
+  }, true);
+
+  // Game version popout: opens under its button, closes on an outside click or Escape.
+  const vmenu = $("vmenu"), vbtn = $("vbtn");
+  const setVMenu = (open) => { vmenu.hidden = !open; vbtn.setAttribute("aria-expanded", String(open)); };
+  vbtn.addEventListener("click", () => setVMenu(vmenu.hidden));
+  document.addEventListener("click", (e) => { if (!vmenu.hidden && !e.target.closest("#vpop")) setVMenu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !vmenu.hidden) { setVMenu(false); vbtn.focus(); } });
+
+  // On a phone the filters sit behind a button, and every section but the first two starts folded.
+  const panel = $("panel"), secs = [...document.querySelectorAll(".fsec")];
+  const fit = () => {
+    secs.forEach((d, i) => { d.open = !MOBILE.matches || i < 2; });
+    if (!MOBILE.matches) { panel.classList.remove("open"); $("fbtn").setAttribute("aria-expanded", "false"); }
+  };
+  secs.forEach((d) => d.querySelector("summary").addEventListener("click", (e) => { if (!MOBILE.matches) e.preventDefault(); }));
+  fit();
+  MOBILE.addEventListener && MOBILE.addEventListener("change", fit);
+  const togglePanel = (open) => { panel.classList.toggle("open", open); $("fbtn").setAttribute("aria-expanded", String(open)); };
+  $("fbtn").addEventListener("click", () => togglePanel(!panel.classList.contains("open")));
+  $("apply").addEventListener("click", () => { togglePanel(false); $("results").scrollIntoView({ block: "start" }); });
+
+  initPopovers();
+  initBackToTop();
+  syncControls();
+  render();
+})();
+</script>
+</body>
+</html>
