@@ -1,0 +1,44 @@
+name: Update song data
+
+# Rebuilds the site every night from the newest otoge-db and zetaraku data, and commits the result only if
+# something changed. Scheduled workflows run on the default branch. Run it by hand from the Actions tab with
+# "Run workflow" to update right now.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Optional. build.py runs fetch_intl.py on every build, which reads these (they take the place of .env here).
+      MAIMAI_INTL_SEGA_ID: ${{ secrets.MAIMAI_INTL_SEGA_ID }}
+      MAIMAI_INTL_SEGA_PASSWORD: ${{ secrets.MAIMAI_INTL_SEGA_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow pykakasi
+      - name: Install the scraper's browser
+        if: ${{ env.MAIMAI_INTL_SEGA_ID != '' && env.MAIMAI_INTL_SEGA_PASSWORD != '' }}
+        run: |
+          pip install playwright beautifulsoup4 requests
+          playwright install --with-deps chromium
+      - name: Build
+        run: python3 build.py      # runs the official-site scraper itself when the secrets above exist
+      - name: Commit changes
+        run: |
+          if [ -n "$(git status --porcelain -- index.html database.html jackets.webp translations.txt usa-hidden-songs.json zetaraku-extra.json intl-songs.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html database.html jackets.webp translations.txt usa-hidden-songs.json zetaraku-extra.json intl-songs.json
+            git commit -m "Update song data"
+            git push
+          else
+            echo "No changes."
+          fi

@@ -115,13 +115,14 @@ button, select, input { font: inherit; color: inherit; }
 .bar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; }
 .count { font-family: var(--font-display); font-size: 18px; font-weight: 500; margin: 0; min-width: 0; }
 .count b { font-weight: 700; color: var(--accent); }
-.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Search on the left, sort and order on its right. A two-column grid (not wrapping flex) so they can never stack. */
+.tools { display: grid; grid-template-columns: minmax(120px, 260px) auto; gap: 8px; align-items: center; }
 .tools input, .tools select, .tools button {
   min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); min-width: 0;
   font-size: 16px;
 }
 .tools button { cursor: pointer; }
-.tools input { width: min(100%, 260px); }
+.tools input { width: 100%; }
 .sortbox { display: flex; gap: 8px; min-width: 0; }
 .sortbox .iconbtn { width: 42px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 
@@ -203,9 +204,8 @@ button, select, input { font: inherit; color: inherit; }
   .nav a { flex: 1; justify-content: center; min-height: 44px; }
   .bar { flex-direction: column; align-items: stretch; gap: 10px; }
   /* search on the left, sort and order on its right, all on one row */
-  .tools { flex-wrap: nowrap; width: 100%; }
-  .tools input { flex: 1 1 0; width: auto; min-width: 0; min-height: 46px; }
-  .sortbox { flex: none; }
+  .tools { grid-template-columns: minmax(0, 1fr) auto; width: 100%; }
+  .tools input { min-width: 0; min-height: 46px; }
   .sortbox select { max-width: 42vw; min-height: 46px; }
   .sortbox .iconbtn { width: 46px; min-height: 46px; }
   .grid { grid-template-columns: 1fr; }

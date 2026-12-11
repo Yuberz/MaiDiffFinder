@@ -1,0 +1,5 @@
+{
+  "help": "Titles to force onto the International (and so USA) lists, or off it, when otoge-db and zetaraku have not caught up. Exact song titles. Added songs use their Japan levels. Delete a title once the data sources list it.",
+  "add_intl": ["ボックスワンターバ〜ン"],
+  "remove_intl": []
+}
