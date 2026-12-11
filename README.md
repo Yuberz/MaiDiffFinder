@@ -10,15 +10,49 @@ list minus the songs the USA release does not have. That list is `usa-hidden-son
 [zetaraku](https://github.com/zetaraku/arcade-songs-fetch/blob/master/data/maimai/usa-hidden-songs.json);
 `build.py` downloads it on every run (and keeps the copy in this repo as a fallback).
 
+OtogeDB is the source of truth. Where it leaves a chart's designer, note counts or internal-level constant empty,
+`build.py` fills the gap from zetaraku's published [arcade-songs](https://github.com/zetaraku/arcade-songs) data
+(`zetaraku-extra.json` is the small cached extract). The song facts originate from SEGA; the internal-level
+constants come from community spreadsheets that arcade-songs collects, so credit the sources if you redistribute. It never overwrites an OtogeDB value, and a constant is only used if it fits the chart's level
+label. If the download and the cache are both missing, the build continues with OtogeDB alone. To build offline,
+point `MAIMAI_ZETARAKU_FILE` at a saved copy of `data.json`.
+
 Both pages are laid out as one column on phones.
 
 ## Building
 
 ```
 pip install pillow pykakasi
-git clone --depth 1 https://github.com/zvuc/otoge-db.git
-python3 build.py ./otoge-db/maimai
+python3 build.py                  # fetches the newest otoge-db into ./otoge-db (needs git), then builds
+python3 build.py PATH --update    # or use your own otoge-db clone's maimai folder, running git pull in it first
 ```
+
+## Keeping the data current
+
+`.github/workflows/update-data.yml` does this for you: every night it runs `python3 build.py` and commits the
+rebuilt files if anything changed (scheduled workflows run on the default branch; use "Run workflow" on the Actions
+tab to update immediately). You never have to build by hand, and `region-overrides.json` is optional.
+
+Song data is layered, newest wins:
+
+1. **OtogeDB** has every song and chart. Its International availability comes from a hand-edited wiki, so it can
+   trail the real game by weeks. `build.py` prints a note when the newest International song is over 30 days old.
+2. **zetaraku's arcade-songs data** adds songs it lists on International that OtogeDB lacks (they keep their Japan
+   levels) and fills designers, note counts and constants.
+3. **The official International site** (`fetch_intl.py`) lists exactly what the game has right now, but only to a
+   logged-in SEGA ID, which is how zetaraku gets it too. `build.py` runs it on every build and adds every song on
+   the list it writes (`intl-songs.json`). To set it up:
+   - `pip install playwright beautifulsoup4 requests && playwright install chromium`
+   - `cp .env.example .env` and put your SEGA ID and password in `.env` (it is gitignored, never commit it).
+   - Use an account you can afford to risk, since automated logins can go against SEGA's terms.
+
+   With no credentials the step is skipped, and if it fails (login, site change) the build carries on with the
+   existing `intl-songs.json`. `python3 build.py --no-scrape` skips it on purpose. For the nightly job, add the same
+   two values as repository secrets named `MAIMAI_INTL_SEGA_ID` and `MAIMAI_INTL_SEGA_PASSWORD`; they take the place
+   of `.env` there.
+4. **`region-overrides.json`** is yours. Put exact song titles in `add_intl` for songs that are on International but
+   neither source has caught up on (they appear on International and USA with their Japan levels), or in
+   `remove_intl` to drop one. Delete a title once the sources list it. `build.py` prints what it added.
 
 `build.py` writes `index.html`, `database.html` and `jackets.webp` next to itself. The pages come from
 `template.html` and `template-database.html`; `shared.css` and `shared.js` are inlined into both, so edit those

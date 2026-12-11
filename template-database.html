@@ -53,11 +53,17 @@
 .badge.warn { border-color: var(--d2); color: var(--d2); }
 .crow { display: grid; grid-template-columns: 38px 1fr; gap: 8px; align-items: start; }
 .crow .who { padding-top: 4px; }
-.chip .kv { opacity: 0.85; }
 .chip.off { opacity: 0.32; }
 .chip .sl { font-family: var(--font-body); font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; }
-.info > summary { cursor: pointer; font-size: 13px; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
-.info[open] > summary { margin-bottom: 8px; }
+.info > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 6px 12px;
+  font-size: 14px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); user-select: none;
+}
+.info > summary::-webkit-details-marker { display: none; }
+.info > summary:hover { color: var(--ink); border-color: var(--muted); }
+.info > summary::after { content: ""; width: 8px; height: 8px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); margin: -4px 2px 0 0; transition: transform 0.15s; }
+.info[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.info[open] > summary { margin-bottom: 10px; }
 .info dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 10px; font-size: 13px; }
 .info dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; padding-top: 2px; }
 .info dd { margin: 0; overflow-wrap: anywhere; }
@@ -391,17 +397,14 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   const designers = [...new Set(songs.flatMap((s) => s.c.map((c) => c[6])).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   // "New" songs are the ones from the region's current game version and the one before it (what the rating
   // system counts as new); anything from a later version counts too. The current version is the latest one with
-  // a real batch of songs in that region (at least MIN_BATCH), so a single early-released song from the next
+  // a real batch of songs in that region (see newVersionRange), so a single early-released song from the next
   // version does not move it. All of this comes from the data, so it follows every rebuild.
-  const MIN_BATCH = 10;
-  const latestVersion = {};
+  const newRange = {};
   for (const [key, R] of Object.entries(REGIONS)) {
-    const count = {};
-    songs.forEach((s) => { if ((s.p & R.bit) && !(R.ri ? s.xi : s.x)) { const v = R.ri ? s.vii : s.vi; count[v] = (count[v] || 0) + 1; } });
-    latestVersion[key] = Math.max(0, ...Object.keys(count).map(Number).filter((v) => count[v] >= MIN_BATCH));
+    newRange[key] = newVersionRange(songs.filter((s) => (s.p & R.bit) && !(R.ri ? s.xi : s.x)).map((s) => (R.ri ? s.vii : s.vi)));
   }
-  const newFrom = Object.fromEntries(Object.entries(latestVersion).map(([k, v]) => [k, Math.max(0, v - 1)]));
-  const newNames = (key) => [latestVersion[key], newFrom[key]].filter((v, i, a) => a.indexOf(v) === i).map((i) => DATA.versions[i]).join(", ");
+  const newFrom = Object.fromEntries(Object.entries(newRange).map(([k, r]) => [k, r.from]));
+  const newNames = (key) => newVersionNames(DATA.versions, newRange[key]);
   const NOTE_KINDS = ["Total notes", "Tap", "Hold", "Slide", "Touch", "Break"];
 
   const defaults = () => ({
@@ -528,7 +531,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   const chip = (c, dim) => {
     if (c.type === 2) return `<span class="chip du${dim ? " off" : ""}" title="Utage ${esc(c.lab)}">${esc(c.lab)}</span>`;
     const k = c.k != null ? c.k.toFixed(1) : "";
-    return `<span class="chip d${c.slot}${c.type === 1 ? " dx" : ""}${dim ? " off" : ""}" title="${c.type ? "DX" : "Standard"} ${SLOT_NAMES[c.slot]} ${esc(c.lab)}${k ? " (" + k + ")" : ""}"><span class="sl">${SLOT_SHORT[c.slot]}</span>${esc(c.lab)}${k ? ` <span class="kv">${k}</span>` : ""}</span>`;
+    return `<span class="chip d${c.slot}${c.type === 1 ? " dx" : ""}${dim ? " off" : ""}" title="${c.type ? "DX" : "Standard"} ${SLOT_NAMES[c.slot]} ${esc(c.lab)}${k ? " (" + k + ")" : ""}"><span class="sl">${SLOT_SHORT[c.slot]}</span>${k ? k : esc(c.lab)}</span>`;
   };
   const badge = (t, cls = "") => `<span class="badge ${cls}">${t}</span>`;
 
@@ -566,10 +569,11 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     }).join("");
     const dl = [
       ["Genre", esc(DATA.genres[s.g])],
-      ["Version", s.oi != null ? `Japan ${esc(versionName(s.o))} &middot; International ${esc(versionName(s.oi))}` : esc(versionName(s.o))],
+      ...(s.oi != null ? [["Version (Japan)", esc(versionName(s.o))], ["Version (International)", esc(versionName(s.oi))]] : [["Version", esc(versionName(s.o))]]),
       ["BPM", esc(s.b || "?")],
-      ["Added", `Japan ${fmtDate(s.d[0]) || "&ndash;"} &middot; International ${fmtDate(s.d[1]) || "&ndash;"}`],
-      s.d[2] || s.d[3] ? ["Updated", `Japan ${fmtDate(s.d[2]) || "&ndash;"} &middot; International ${fmtDate(s.d[3]) || "&ndash;"}`] : null,
+      ["Added (Japan)", fmtDate(s.d[0]) || "&ndash;"], ["Added (International)", fmtDate(s.d[1]) || "&ndash;"],
+      s.d[2] || s.d[3] ? ["Updated (Japan)", fmtDate(s.d[2]) || "&ndash;"] : null,
+      s.d[2] || s.d[3] ? ["Updated (International)", fmtDate(s.d[3]) || "&ndash;"] : null,
       s.d[4] ? ["Release", fmtDate(s.d[4])] : null,
       s.u && s.u[1] ? ["Utage note", esc(s.u[1])] : null,
       s.w ? ["Wiki", `<a href="${esc(s.w)}" target="_blank" rel="noopener">Open page</a>`] : null,

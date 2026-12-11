@@ -3,8 +3,10 @@
 
 Usage:
     pip install pillow pykakasi
-    git clone --depth 1 https://github.com/zvuc/otoge-db.git
-    python3 build.py ./otoge-db/maimai
+    python3 build.py                  # fetches the newest otoge-db into ./otoge-db first (needs git), then builds
+    python3 build.py PATH --update    # use your own otoge-db clone's 'maimai' folder; --update runs git pull in it first
+    python3 build.py PATH             # use that folder exactly as it is
+    Add --no-scrape to skip the official-site scraper (fetch_intl.py), which otherwise runs on every build.
 
 translations.txt holds the romaji and English titles shown when you hover or tap a title.
 Format: 'title || romaji || english', one per line. Edit it and rebuild to fix a translation.
@@ -25,9 +27,15 @@ download fails it uses the copy.
 Both pages are built from template.html / template-database.html plus shared.css and shared.js,
 which are inlined so each page is a single self-contained file.
 
-Re-run after pulling a newer otoge-db to refresh the data.
+Where the data comes from, newest wins:
+  * otoge-db: every song and chart. Its International availability comes from a hand-edited wiki and can lag.
+  * zetaraku's arcade-songs data: adds the songs it lists on International that otoge-db does not, and fills
+    designers, note counts and constants (see below).
+  * region-overrides.json: your own list, for songs neither source has caught up on yet.
 """
+import collections
 import json
+import time
 import math
 import re
 import sys
@@ -36,9 +44,19 @@ from pathlib import Path
 
 from PIL import Image
 
+ZETARAKU_URL = "https://dp4p6x0xfi5o9.cloudfront.net/maimai/data.json"   # zetaraku's published arcade-songs data
 USA_HIDDEN_URL = "https://raw.githubusercontent.com/zetaraku/arcade-songs-fetch/master/data/maimai/usa-hidden-songs.json"
 
 HERE = Path(__file__).resolve().parent
+
+_T0 = time.time()
+_LAST = [""]
+
+
+def say(msg: str = "") -> None:
+    """A progress line with the seconds since the build started, flushed immediately (so a slow step is visible)."""
+    _LAST[0] = msg
+    print(f"[{time.time() - _T0:6.1f}s] {msg}", flush=True)
 THUMB = 96          # px per jacket inside the sprite sheet
 WEBP_QUALITY = 72
 
@@ -82,19 +100,209 @@ def load_usa_hidden(cache: Path):
             raise ValueError("expected a non-empty JSON list of titles")
         return set(titles)
     try:
+        say("USA hidden-songs list: downloading from zetaraku/arcade-songs-fetch ...")
         with urllib.request.urlopen(USA_HIDDEN_URL, timeout=30) as resp:
             text = resp.read().decode("utf-8")
         hidden = parse(text)
         if not cache.exists() or cache.read_text(encoding="utf-8") != text:
             cache.write_text(text, encoding="utf-8")
-        print(f"usa-hidden-songs.json: downloaded, {len(hidden)} titles")
+        say(f"usa-hidden-songs.json: downloaded, {len(hidden)} titles")
         return hidden
     except Exception as e:
         if cache.exists():
-            print(f"warning: could not download the USA hidden-songs list ({e}); using the cached copy")
+            say(f"warning: could not download the USA hidden-songs list ({e}); using the cached copy")
             return parse(cache.read_text(encoding="utf-8"))
         sys.exit(f"Could not download the USA hidden-songs list ({e}) and there is no cached usa-hidden-songs.json.\n"
                  f"Download {USA_HIDDEN_URL} next to build.py and run again.")
+
+
+# --- zetaraku/arcade-songs gap filler -------------------------------------------------------------------------
+# otoge-db stays the source of truth. zetaraku's published data.json is only used to fill what otoge-db leaves
+# empty: chart designers, note counts and internal-level constants. It never replaces a value otoge-db has.
+# The download is reduced to a small cache (zetaraku-extra.json) that is used when the download fails; with
+# neither, the build simply continues with otoge-db alone. Set MAIMAI_ZETARAKU_FILE to a local data.json to
+# build offline.
+_ZR_TYPES = {"std": 0, "dx": 1}
+_ZR_SLOTS = {"basic": 0, "advanced": 1, "expert": 2, "master": 3, "remaster": 4}
+
+
+def _zr_key(title: str) -> str:
+    return re.sub(r"\s+", "", title or "").lower()
+
+
+def _zr_compact(data: dict):
+    """data.json -> [[title, artist, [[type, slot, constJP, constIntl, designer, notes], ...]], ...]"""
+    out = []
+    for s in data["songs"]:
+        rows = []
+        bits = 0                                            # regions the song is live in: 1 Japan, 2 International, 4 USA
+        for sh in s.get("sheets", []):
+            rg = sh.get("regions") or {}
+            bits |= (1 if rg.get("jp") else 0) | (2 if rg.get("intl") else 0) | (4 if rg.get("usa") else 0)
+            if sh.get("type") not in _ZR_TYPES or sh.get("difficulty") not in _ZR_SLOTS:
+                continue
+            lv = sh.get("levelValue")
+            def const(v):
+                # zetaraku repeats the plain level when it has no real constant; only a different value is real
+                return v if isinstance(v, (int, float)) and v != lv else None
+            base = sh.get("internalLevelValue")
+            intl = (sh.get("regionOverrides") or {}).get("intl", {}).get("internalLevelValue", base)
+            nc = sh.get("noteCounts") or {}
+            notes = [nc.get(k) or 0 for k in ("total", "tap", "hold", "slide", "touch", "break")] if nc.get("total") else 0
+            rows.append([_ZR_TYPES[sh["type"]], _ZR_SLOTS[sh["difficulty"]], const(base), const(intl),
+                         sh.get("noteDesigner") or "", notes])
+        if rows or bits:
+            out.append([s["title"], s.get("artist", ""), rows, bits])
+    return out
+
+
+def load_zetaraku(cache: Path):
+    """Returns {normalised title: [(artist, {(type, slot): row})]} or {} when unavailable."""
+    import os
+    text = None
+    try:
+        local = os.environ.get("MAIMAI_ZETARAKU_FILE")
+        if local:
+            raw = Path(local).read_text(encoding="utf-8")
+        else:
+            say("zetaraku data.json: downloading (about 5 MB, up to 60 s) ...")
+            with urllib.request.urlopen(ZETARAKU_URL, timeout=60) as resp:
+                raw = resp.read().decode("utf-8")
+        data = json.loads(raw)
+        compact = _zr_compact(data)
+        if len(compact) < 1000:
+            raise ValueError(f"only {len(compact)} songs, expected well over 1000")
+        text = json.dumps({"updateTime": data.get("updateTime", ""), "songs": compact},
+                          ensure_ascii=False, separators=(",", ":"))
+        if not cache.exists() or cache.read_text(encoding="utf-8") != text:
+            cache.write_text(text, encoding="utf-8")
+        say(f"zetaraku data: {'read locally' if local else 'downloaded'}, {len(compact)} songs, updated {data.get('updateTime', '?')[:10]}")
+    except Exception as e:
+        if not cache.exists():
+            say(f"warning: could not get zetaraku data ({e}) and there is no cached {cache.name}; using otoge-db only")
+            return {}
+        say(f"warning: could not get zetaraku data ({e}); using the cached copy")
+        text = cache.read_text(encoding="utf-8")
+    index = {}
+    for title, artist, rows, *rest in json.loads(text)["songs"]:
+        index.setdefault(_zr_key(title), []).append((artist, {(r[0], r[1]): r for r in rows}, rest[0] if rest else 0))
+    return index
+
+
+def zr_charts(zr: dict, title: str, artist: str):
+    """The zetaraku charts of one song, or {} when it is not found or is ambiguous."""
+    cands = zr.get(_zr_key(title), [])
+    if len(cands) > 1:
+        cands = [c for c in cands if _zr_key(c[0]) == _zr_key(artist)]
+        if len(cands) != 1:
+            return {}
+    return cands[0][1] if cands else {}
+
+
+def zr_intl_keys(zr: dict) -> set:
+    """Normalised titles zetaraku lists as live on the International version."""
+    return {k for k, cands in zr.items() if any(c[2] & 2 for c in cands)}
+
+
+def load_intl_scrape(path: Path):
+    """intl-songs.json from fetch_intl.py (the official player site's list): returns (normalised titles, date)."""
+    if not path.exists():
+        return set(), ""
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+        keys = {_zr_key(title) for title in d["songs"]}
+        if len(keys) < 1000:
+            raise ValueError(f"only {len(keys)} songs")
+        return keys, str(d.get("fetched", ""))
+    except Exception as e:
+        say(f"warning: ignoring {path.name} ({e})")
+        return set(), ""
+
+
+def load_overrides(path: Path):
+    """region-overrides.json: {"add_intl": [titles], "remove_intl": [titles]}, both optional. Returns two key sets."""
+    if not path.exists():
+        return set(), set()
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+        add, rem = {_zr_key(x) for x in d.get("add_intl", [])}, {_zr_key(x) for x in d.get("remove_intl", [])}
+    except Exception as e:
+        sys.exit(f"Could not read {path.name}: {e}")
+    return add, rem
+
+
+def intl_extra_records(jp_records, add_keys, have_keys):
+    """Japan records to treat as International songs: listed by zetaraku or region-overrides.json but missing
+    from otoge-db's International list. They keep their Japan levels (International levels are the same for
+    almost every song)."""
+    out = []
+    for r in jp_records:
+        k = _zr_key(r.get("title", ""))
+        if k in add_keys and k not in have_keys and not r.get("deleted_date") and r.get("intl") != "2":
+            out.append(dict(r, intl="1"))
+    return out
+
+
+def run_intl_scraper(skip: bool = False) -> None:
+    """Runs fetch_intl.py (the official International song list) on every build. It never stops the build: with no
+    credentials it is skipped, and when it fails the existing intl-songs.json is used."""
+    import subprocess
+    if skip:
+        say("official International list: skipped (--no-scrape)")
+        return
+    say("official International list: running fetch_intl.py (logs in to the official site, about a minute) ...")
+    r = subprocess.run([sys.executable, "-u", str(HERE / "fetch_intl.py")])     # -u: its progress shows up live
+    if r.returncode == 2:
+        say("official International list: skipped, no SEGA ID in .env (see README); using the existing intl-songs.json if any")
+    elif r.returncode != 0:
+        say("warning: the official International list could not be fetched; using the existing intl-songs.json if any")
+
+
+def ensure_otoge_db(arg, update: bool) -> Path:
+    """The otoge-db 'maimai' folder to build from, fetching or updating it with git when asked."""
+    import subprocess
+    def git(*a, cwd):
+        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True)
+    if arg:
+        path = Path(arg).resolve()
+        if update:
+            r = git("pull", "--ff-only", cwd=path)
+            say("otoge-db: " + (r.stdout.strip().splitlines() or ["pull finished"])[-1] if r.returncode == 0
+                  else f"warning: git pull failed in {path} ({r.stderr.strip()[:120]}); using it as it is")
+        return path
+    repo = HERE / "otoge-db"
+    try:
+        if not (repo / ".git").exists():
+            say(f"otoge-db: first run, cloning into {repo} (data plus about 1500 jackets, around 100 MB, can take a few minutes) ...")
+            subprocess.run(["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse",
+                            "https://github.com/zvuc/otoge-db.git", str(repo)], check=True)
+            say("otoge-db: downloading the data and jacket files (the slow part of a first run) ...")
+            subprocess.run(["git", "sparse-checkout", "set", "maimai/data", "maimai/jacket"], cwd=repo, check=True)
+        else:                                               # our own throwaway cache, so discarding local state is fine
+            say("otoge-db: checking for updates ...")
+            subprocess.run(["git", "fetch", "--depth", "1", "origin", "HEAD"], cwd=repo, check=True)
+            subprocess.run(["git", "reset", "--hard", "FETCH_HEAD"], cwd=repo, check=True)
+        when = git("log", "-1", "--format=%cs", cwd=repo).stdout.strip()
+        say(f"otoge-db: up to date (latest commit {when})")
+    except Exception as e:
+        if not (repo / "maimai" / "data").is_dir():
+            sys.exit(f"Could not fetch otoge-db ({e}). Install git, or clone https://github.com/zvuc/otoge-db yourself "
+                     f"and run: python3 build.py PATH/maimai")
+        say(f"warning: could not update otoge-db ({e}); using the copy in {repo}")
+    return repo / "maimai"
+
+
+def _label_ok(label, const) -> bool:
+    """A constant only fits a chart when it lies inside that chart's level label (13 = 13.0-13.5, 13+ = 13.6-13.9)."""
+    m = re.match(r"\s*(\d+)(\+?)", str(label or ""))
+    if not m or const is None:
+        return False
+    lo = int(m.group(1)) + (0.6 if m.group(2) else 0.0)
+    hi = lo + (0.3 if m.group(2) else 0.5)
+    return lo - 0.001 <= const <= hi + 0.001
+
+
+ZR_FILLED = {"designer": 0, "notes": 0, "const": 0}
 
 
 def version_index(code: int) -> int:
@@ -168,8 +376,8 @@ def auto_romaji(title: str) -> str:
     return " ".join(w[:1].upper() + w[1:] for w in s.split(" "))
 
 
-def load_region(path: Path, region: str, translations):
-    songs = json.loads(path.read_text(encoding="utf-8"))
+def load_region(path: Path, region: str, translations, zr=None, extra=(), remove=frozenset()):
+    songs = json.loads(path.read_text(encoding="utf-8")) + list(extra)
     out = []
     for s in songs:
         if s.get("lev_utage"):           # utage (party) charts have no normal levels
@@ -178,7 +386,7 @@ def load_region(path: Path, region: str, translations):
             continue
         if not s.get("title", "").strip():   # otoge-db placeholder row with a blank title
             continue
-        if region == "intl" and s.get("intl") != "1":
+        if region == "intl" and (s.get("intl") != "1" or _zr_key(s["title"]) in remove):
             continue                     # not released on the international version
         charts = []
         for chart_type, keys in ((0, STD_KEYS), (1, DX_KEYS)):
@@ -186,8 +394,13 @@ def load_region(path: Path, region: str, translations):
                 label = s.get(key)
                 if not label:
                     continue
-                const = s.get(key + "_i")
-                charts.append([chart_type, slot, label, float(const) if const else None])
+                const = float(s[key + "_i"]) if s.get(key + "_i") else None
+                if const is None and zr:
+                    cand = (zr_charts(zr, s["title"], s.get("artist", "")).get((chart_type, slot)) or [None] * 4)[2 if region == "jp" else 3]
+                    if _label_ok(label, cand):
+                        const = cand
+                        ZR_FILLED["const"] += 1
+                charts.append([chart_type, slot, label, const])
         if not charts:
             continue
         song = {
@@ -245,7 +458,7 @@ def _bpm_range(bpm: str):
     return (round(min(nums)), round(max(nums))) if nums else None
 
 
-def load_database(data_dir: Path, translations, usa_hidden):
+def load_database(data_dir: Path, translations, usa_hidden, zr=None, add_intl=frozenset(), remove_intl=frozenset()):
     """One merged list of songs for database.html.
 
     A song is merged across music-ex.json (Japan), music-ex-intl.json (International) and
@@ -269,6 +482,9 @@ def load_database(data_dir: Path, translations, usa_hidden):
     intl = keyed(read("music-ex-intl.json"))
     dele = keyed(read("music-ex-deleted.json"))
 
+    # titles that already have a live International record; those never need adding (a Japan twin with a
+    # different jacket or artist would otherwise show up twice)
+    intl_titles = {_zr_key(r["title"]) for r in intl.values() if r.get("intl") != "0"}
     entries = []                                           # (jp record, intl record, jp removed date, intl removed date)
     live = set()
     for k in list(jp) + [k for k in intl if k not in jp]:
@@ -277,6 +493,11 @@ def load_database(data_dir: Path, translations, usa_hidden):
             j = None                                       # International-only song listed in the Japan file
         if i is not None and i.get("intl") == "0":
             i = None                                       # Japan-only song listed in the International file
+        key = _zr_key(k[0])
+        if i is None and j is not None and key in add_intl and key not in intl_titles and not j.get("deleted_date"):
+            i = j                                          # International per zetaraku / region-overrides.json, Japan levels
+        if i is not None and key in remove_intl:
+            i = None
         if j is None and i is None:
             continue
         live.add(k)
@@ -302,9 +523,22 @@ def load_database(data_dir: Path, translations, usa_hidden):
                 cj = (j or {}).get(key + "_i")
                 ci = (i or {}).get(key + "_i")
                 src = j if lj else i
-                charts.append([ctype, slot, lj, float(cj) if cj else None, li, float(ci) if ci else None,
-                               src.get(key + "_designer", "") or "",
-                               _notes(src, key)])
+                cj = float(cj) if cj else None
+                ci = float(ci) if ci else None
+                designer = src.get(key + "_designer", "") or ""
+                notes = _notes(src, key)
+                if zr:
+                    z = zr_charts(zr, base["title"], base.get("artist", "")).get((ctype, slot))
+                    if z:
+                        if cj is None and lj and _label_ok(lj, z[2]):
+                            cj = z[2]; ZR_FILLED["const"] += 1
+                        if ci is None and li and _label_ok(li, z[3]):
+                            ci = z[3]; ZR_FILLED["const"] += 1
+                        if not designer and z[4]:
+                            designer = z[4]; ZR_FILLED["designer"] += 1
+                        if not notes and z[5]:
+                            notes = z[5]; ZR_FILLED["notes"] += 1
+                charts.append([ctype, slot, lj, cj, li, ci, designer, notes])
         u = None
         for rec in (j, i):
             if rec is not None and rec.get("lev_utage"):
@@ -364,40 +598,89 @@ def load_database(data_dir: Path, translations, usa_hidden):
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    if len(args) > 1 or flags - {"--update", "--no-scrape"}:
         sys.exit(__doc__)
-    src = Path(sys.argv[1]).resolve()
+    src = ensure_otoge_db(args[0] if args else None, "--update" in flags)
+    run_intl_scraper(skip="--no-scrape" in flags)
     data_dir, jacket_dir = src / "data", src / "jacket"
     for p in (data_dir, jacket_dir):
         if not p.is_dir():
             sys.exit(f"Not found: {p}\nPass the 'maimai' folder of an otoge-db clone.")
 
+    say(f"using otoge-db data in {src}")
+    say("reading translations.txt ...")
     translations = load_translations(HERE / "translations.txt")
     usa_hidden = load_usa_hidden(HERE / "usa-hidden-songs.json")
+    zr = load_zetaraku(HERE / "zetaraku-extra.json")
+    # International availability: otoge-db's list, plus what zetaraku lists, plus region-overrides.json
+    ov_add, ov_remove = load_overrides(HERE / "region-overrides.json")
+    scraped, scraped_on = load_intl_scrape(HERE / "intl-songs.json")
+    zr_keys = zr_intl_keys(zr)
+    add_intl = ov_add | zr_keys | scraped
+    jp_records = json.loads((data_dir / "music-ex.json").read_text(encoding="utf-8"))
+    intl_records = json.loads((data_dir / "music-ex-intl.json").read_text(encoding="utf-8"))
+    have = {_zr_key(r.get("title", "")) for r in intl_records if r.get("intl") == "1"}
+    extra = intl_extra_records(jp_records, add_intl - ov_remove, have)
+    if extra:
+        def src(r):
+            k = _zr_key(r["title"])
+            return "official site" if k in scraped else "zetaraku" if k in zr_keys else "region-overrides.json"
+        by = collections.Counter(src(r) for r in extra)
+        say(f"International availability: {len(extra)} songs added that otoge-db lacks "
+              f"({', '.join(f'{n} from {s}' for s, n in by.items())}): "
+              f"{', '.join(sorted({r['title'] for r in extra})[:6])}{' ...' if len(extra) > 6 else ''}")
+    if ov_remove:
+        say(f"International availability: {len(ov_remove)} titles removed by region-overrides.json")
+    newest_intl = max((str(r.get("date_intl_added") or r.get("date_intl_updated") or "") for r in intl_records), default="")
+    if scraped:
+        from datetime import date
+        try:
+            days = (date.today() - date.fromisoformat(scraped_on)).days
+        except ValueError:
+            days = 0
+        say(f"official site list: {len(scraped)} songs, fetched {scraped_on}"
+              + (f" ({days} days old; run fetch_intl.py or check the nightly job)" if days > 7 else ""))
+    if newest_intl.isdigit() and len(newest_intl) == 8 and not scraped:
+        from datetime import date, datetime
+        age = (date.today() - datetime.strptime(newest_intl, "%Y%m%d").date()).days
+        if age > 30:
+            say(f"note: otoge-db's newest International song was added {newest_intl} ({age} days ago). Its International "
+                  f"data comes from a hand-edited wiki and can lag. Run fetch_intl.py (see README) to read the official site, or use region-overrides.json")
+    say("building the pair finder's song lists (International and Japan) ...")
     regions = {
-        "intl": load_region(data_dir / "music-ex-intl.json", "intl", translations),
-        "jp": load_region(data_dir / "music-ex.json", "jp", translations),
+        "intl": load_region(data_dir / "music-ex-intl.json", "intl", translations, zr, extra, ov_remove),
+        "jp": load_region(data_dir / "music-ex.json", "jp", translations, zr),
     }
-    db_songs, genres = load_database(data_dir, translations, usa_hidden)
+    pair_filled = ZR_FILLED["const"]
+    say("building the database's song list (merging Japan, International and removed songs) ...")
+    db_songs, genres = load_database(data_dir, translations, usa_hidden, zr, add_intl - ov_remove, ov_remove)
+    if zr:
+        say(f"zetaraku gap fill (database page): {ZR_FILLED['designer']} designers, {ZR_FILLED['notes']} note counts, "
+              f"{ZR_FILLED['const'] - pair_filled} constants; pair page: {pair_filled} constants")
     stale = sorted(t for t in usa_hidden if t not in {s["t"] for s in db_songs if s["p"] & 2})
     if stale:
-        print(f"note: {len(stale)} titles in the USA hidden list are not on the International list, e.g. {stale[:3]}")
+        say(f"note: {len(stale)} titles in the USA hidden list are not on the International list, e.g. {stale[:3]}")
     known = {s["t"] for songs in list(regions.values()) + [db_songs] for s in songs}
     added = append_missing(HERE / "translations.txt", known)
     if added:
-        print(f"translations.txt: appended {added} new titles, edit them and rebuild for English names")
+        say(f"translations.txt: appended {added} new titles, edit them and rebuild for English names")
     unknown = [t for t in translations if t not in known]
     if unknown:
-        print(f"warning: {len(unknown)} titles in translations.txt are not in the data, e.g. {unknown[:3]}")
+        say(f"warning: {len(unknown)} titles in translations.txt are not in the data, e.g. {unknown[:3]}")
 
     # One shared sprite sheet for every jacket either page uses.
     names = sorted({s["i"] for songs in list(regions.values()) + [db_songs] for s in songs})
     index = {n: k for k, n in enumerate(names)}
     cols = math.ceil(math.sqrt(len(names)))
     rows = math.ceil(len(names) / cols)
+    say(f"jackets: resizing {len(names)} images into one sprite sheet ...")
     sheet = Image.new("RGB", (cols * THUMB, rows * THUMB), (24, 32, 46))
     missing = 0
-    for n, k in index.items():
+    for done, (n, k) in enumerate(index.items(), 1):
+        if done % 300 == 0:
+            say(f"jackets: {done}/{len(names)}")
         if not (jacket_dir / n).exists():
             missing += 1                       # leave the cell blank
             continue
@@ -408,7 +691,7 @@ def main():
             im = flat
         sheet.paste(im, ((k % cols) * THUMB, (k // cols) * THUMB))
     if missing:
-        print(f"warning: {missing} jackets not found in otoge-db, left blank")
+        say(f"warning: {missing} jackets not found in otoge-db, left blank")
 
     for songs in list(regions.values()) + [db_songs]:
         for s in songs:
@@ -421,7 +704,9 @@ def main():
     db_payload = {**versions, "atlas": atlas, "genres": genres, "songs": db_songs}
 
     dist = HERE                        # write straight into the repo root, overwriting
+    say("jackets: encoding jackets.webp (best-quality setting, can take 10-30 s) ...")
     sheet.save(dist / "jackets.webp", "WEBP", quality=WEBP_QUALITY, method=6)
+    say("writing index.html and database.html ...")
 
     shared_css = (HERE / "shared.css").read_text(encoding="utf-8")
     shared_js = (HERE / "shared.js").read_text(encoding="utf-8")
@@ -433,12 +718,17 @@ def main():
         page = template.replace("/*__SHARED_CSS__*/", shared_css).replace("/*__SHARED_JS__*/", shared_js)
         (dist / out_name).write_text(page.replace("/*__DATA__*/null", blob), encoding="utf-8")
 
-    print(f"pair finder: intl songs {len(regions['intl'])}, jp songs {len(regions['jp'])}")
-    print(f"database: {len(db_songs)} songs, {sum(len(s['c']) for s in db_songs)} charts")
-    print(f"jackets: {len(names)} in a {cols}x{rows} sheet")
+    say(f"pair finder: intl songs {len(regions['intl'])}, jp songs {len(regions['jp'])}")
+    say(f"database: {len(db_songs)} songs, {sum(len(s['c']) for s in db_songs)} charts")
+    say(f"jackets: {len(names)} in a {cols}x{rows} sheet")
     for f in ("index.html", "database.html", "jackets.webp"):
-        print(f"{f}: {(dist / f).stat().st_size / 1024:.0f} KB")
+        say(f"{f}: {(dist / f).stat().st_size / 1024:.0f} KB")
+    say("done")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.stdout.reconfigure(line_buffering=True)
+        main()
+    except KeyboardInterrupt:
+        sys.exit(f"\ncancelled. The last step started was: {_LAST[0] or '(none yet)'}")

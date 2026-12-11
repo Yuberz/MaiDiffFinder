@@ -122,6 +122,10 @@ function sortItems(list, spec, ctx, desc, seed) {
 //#region shared page helpers (DOM)
 const $ = (id) => document.getElementById(id);
 
+function versionIndexer(data) {
+  return (code) => data.versionStarts.reduce((idx, start, i) => (code >= start ? i : idx), 0);
+}
+
 function versionNamer(data) {
   return (code) => {
     let idx = 0;
@@ -129,6 +133,19 @@ function versionNamer(data) {
     return data.versions[idx];
   };
 }
+
+// "New" songs: the region's current game version and the one before it, plus anything newer. The current version is
+// the latest one with a real batch of songs (at least minBatch) in that region, so a single early-released song from
+// the next version does not move it. versionIdxs: the game-version index of every song in the region.
+// Returns { latest, from }: a song is new when its version index is >= from.
+function newVersionRange(versionIdxs, minBatch = 10) {
+  const count = {};
+  for (const v of versionIdxs) count[v] = (count[v] || 0) + 1;
+  const latest = Math.max(0, ...Object.keys(count).map(Number).filter((v) => count[v] >= minBatch));
+  return { latest, from: Math.max(0, latest - 1) };
+}
+// "CiRCLE PLUS, CiRCLE": the version names a range stands for, newest first.
+const newVersionNames = (names, r) => [r.latest, r.from].filter((v, i, a) => a.indexOf(v) === i).map((i) => names[i]).join(", ");
 
 function jacketHTML(s, atlas) {
   return `<div class="jacket" style="--cols:${atlas.cols};--c:${s.j % atlas.cols};--r:${Math.floor(s.j / atlas.cols)}" role="img" aria-label="Jacket"></div>`;
