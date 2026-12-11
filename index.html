@@ -125,14 +125,13 @@ button, select, input { font: inherit; color: inherit; }
 .bar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; }
 .count { font-family: var(--font-display); font-size: 18px; font-weight: 500; margin: 0; min-width: 0; }
 .count b { font-weight: 700; color: var(--accent); }
-/* Search on the left, sort and order on its right. A two-column grid (not wrapping flex) so they can never stack. */
-.tools { display: grid; grid-template-columns: minmax(120px, 260px) auto; gap: 8px; align-items: center; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .tools input, .tools select, .tools button {
   min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); min-width: 0;
   font-size: 16px;
 }
 .tools button { cursor: pointer; }
-.tools input { width: 100%; }
+.tools input { width: min(100%, 260px); }
 .sortbox { display: flex; gap: 8px; min-width: 0; }
 .sortbox .iconbtn { width: 42px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 
@@ -214,8 +213,9 @@ button, select, input { font: inherit; color: inherit; }
   .nav a { flex: 1; justify-content: center; min-height: 44px; }
   .bar { flex-direction: column; align-items: stretch; gap: 10px; }
   /* search on the left, sort and order on its right, all on one row */
-  .tools { grid-template-columns: minmax(0, 1fr) auto; width: 100%; }
-  .tools input { min-width: 0; min-height: 46px; }
+  .tools { flex-wrap: nowrap; width: 100%; }
+  .tools input { flex: 1 1 0; width: auto; min-width: 0; min-height: 46px; }
+  .sortbox { flex: none; }
   .sortbox select { max-width: 42vw; min-height: 46px; }
   .sortbox .iconbtn { width: 46px; min-height: 46px; }
   .grid { grid-template-columns: 1fr; }
@@ -311,14 +311,6 @@ button, select, input { font: inherit; color: inherit; }
             <label class="toggle"><input type="radio" name="region" value="usa" checked><span title="International version as released in the USA">USA</span></label>
             <label class="toggle"><input type="radio" name="region" value="intl"><span title="All International version songs, including ones the USA release does not have">International</span></label>
             <label class="toggle"><input type="radio" name="region" value="jp"><span>Japan</span></label>
-          </div>
-        </div>
-        <div class="fgroup" role="radiogroup" aria-label="New or old songs">
-          <span>Songs</span>
-          <div class="chiprow">
-            <label class="toggle"><input type="radio" name="fresh" value="any" checked><span>All</span></label>
-            <label class="toggle"><input type="radio" name="fresh" value="new"><span id="newLabel">New only</span></label>
-            <label class="toggle"><input type="radio" name="fresh" value="old"><span>Old only</span></label>
           </div>
         </div>
         <div class="fgroup">
@@ -481,10 +473,6 @@ function sortItems(list, spec, ctx, desc, seed) {
 //#region shared page helpers (DOM)
 const $ = (id) => document.getElementById(id);
 
-function versionIndexer(data) {
-  return (code) => data.versionStarts.reduce((idx, start, i) => (code >= start ? i : idx), 0);
-}
-
 function versionNamer(data) {
   return (code) => {
     let idx = 0;
@@ -492,19 +480,6 @@ function versionNamer(data) {
     return data.versions[idx];
   };
 }
-
-// "New" songs: the region's current game version and the one before it, plus anything newer. The current version is
-// the latest one with a real batch of songs (at least minBatch) in that region, so a single early-released song from
-// the next version does not move it. versionIdxs: the game-version index of every song in the region.
-// Returns { latest, from }: a song is new when its version index is >= from.
-function newVersionRange(versionIdxs, minBatch = 10) {
-  const count = {};
-  for (const v of versionIdxs) count[v] = (count[v] || 0) + 1;
-  const latest = Math.max(0, ...Object.keys(count).map(Number).filter((v) => count[v] >= minBatch));
-  return { latest, from: Math.max(0, latest - 1) };
-}
-// "CiRCLE PLUS, CiRCLE": the version names a range stands for, newest first.
-const newVersionNames = (names, r) => [r.latest, r.from].filter((v, i, a) => a.indexOf(v) === i).map((i) => names[i]).join(", ");
 
 function jacketHTML(s, atlas) {
   return `<div class="jacket" style="--cols:${atlas.cols};--c:${s.j % atlas.cols};--r:${Math.floor(s.j / atlas.cols)}" role="img" aria-label="Jacket"></div>`;
@@ -624,14 +599,10 @@ function sortMatches(list, mode, desc, seed) {
   const REGION_NAMES = { usa: "USA", intl: "International", jp: "Japan" };
   const usaHidden = new Set(DATA.usaHidden);
   DATA.regions.usa = DATA.regions.intl.filter((s) => !usaHidden.has(s.t));
-  // New songs: the region's current game version and the one before it (same rule as the database page).
-  const versionIdx = versionIndexer(DATA);
-  const newRange = Object.fromEntries(Object.keys(REGION_NAMES).map((k) => [k, newVersionRange(DATA.regions[k].map((s) => versionIdx(s.o)))]));
-  const isNew = (s) => versionIdx(s.o) >= newRange[state.region].from;
 
   // Each player has a level range (labels) and a constant range (numbers). Equal ends mean a single value.
   const state = {
-    mode: "level", span: "single", region: "usa", fresh: "any", std: true, dx: true, sort: "new", desc: true, q: "",
+    mode: "level", span: "single", region: "usa", std: true, dx: true, sort: "new", desc: true, q: "",
     a: { lo: "13+", hi: "13+" }, b: { lo: "12", hi: "12" },
     ca: { lo: 13.7, hi: 13.7 }, cb: { lo: 12.4, hi: 12.4 },
   };
@@ -652,7 +623,6 @@ function sortMatches(list, mode, desc, seed) {
   if (state.sort === "az") { state.sort = "title"; state.desc = false; }
   if (!SORTS[state.sort]) state.sort = "new";
   if (!DATA.regions[state.region]) state.region = "usa";
-  if (!["any", "new", "old"].includes(state.fresh)) state.fresh = "any";
   if (typeof state.desc !== "boolean") state.desc = !!SORTS[state.sort].desc;
   let seed = Math.floor(Math.random() * 4294967296);       // for the Random sort; the shuffle button picks a new one
   $("sort").innerHTML = Object.entries(SORTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
@@ -693,10 +663,8 @@ function sortMatches(list, mode, desc, seed) {
     $("sort").value = state.sort;
     paintSortButton($("dir"), SORTS[state.sort], state.desc);
     document.querySelectorAll('input[name="region"]').forEach((r) => { r.checked = r.value === state.region; });
-    document.querySelectorAll('input[name="fresh"]').forEach((r) => { r.checked = r.value === state.fresh; });
-    $("newLabel").textContent = `New only (${newVersionNames(DATA.versions, newRange[state.region])})`;
     document.querySelectorAll('input[name="mode"]').forEach((r) => { r.checked = r.value === state.mode; });
-    $("optsNote").textContent = `${state.mode === "const" ? "Constant" : "Level"} · ${state.span === "single" ? "single" : "range"} · ${REGION_NAMES[state.region]}${state.fresh === "any" ? "" : state.fresh === "new" ? " \u00b7 New only" : " \u00b7 Old only"}`;
+    $("optsNote").textContent = `${state.mode === "const" ? "Constant" : "Level"} · ${state.span === "single" ? "single" : "range"} · ${REGION_NAMES[state.region]}`;
   }
 
   const chip = (c) => {
@@ -734,14 +702,13 @@ function sortMatches(list, mode, desc, seed) {
   let shown = PAGE, current = [];
   function render() {
     const songs = DATA.regions[state.region];
-    const pool = state.fresh === "any" ? songs : songs.filter((s) => isNew(s) === (state.fresh === "new"));
-    const all = findMatches(pool, { mode: state.mode, a: toRange("a"), b: toRange("b"), types: [state.std, state.dx] });
+    const all = findMatches(songs, { mode: state.mode, a: toRange("a"), b: toRange("b"), types: [state.std, state.dx] });
     const q = state.q.trim();
     const match = makeMatcher(q);
     current = sortMatches(q ? all.filter((m) => match(m.s)) : all, state.sort, state.desc, seed);
 
     const ra = rangeText("a"), rb = rangeText("b");
-    $("count").innerHTML = `<b>${current.length}</b> ${current.length === 1 ? "song works" : "songs work"} for <b>${esc(ra)}</b> and <b>${esc(rb)}</b>${state.fresh === "any" ? "" : `<span style="color:var(--muted);font-weight:400;font-size:14px"> &middot; ${state.fresh} songs only</span>`}`;
+    $("count").innerHTML = `<b>${current.length}</b> ${current.length === 1 ? "song works" : "songs work"} for <b>${esc(ra)}</b> and <b>${esc(rb)}</b>`;
     $("grid").innerHTML = current.slice(0, shown).map(card).join("");
     $("more").hidden = current.length <= shown;
     $("more").textContent = `Show more (${current.length - shown} left)`;
@@ -794,7 +761,6 @@ function sortMatches(list, mode, desc, seed) {
   $("more").addEventListener("click", () => { shown += PAGE; render(); });
   document.querySelectorAll('input[name="region"]').forEach((r) => r.addEventListener("change", (e) => { state.region = e.target.value; syncControls(); update(); }));
   document.querySelectorAll('input[name="span"]').forEach((r) => r.addEventListener("change", (e) => { state.span = e.target.value; syncControls(); update(); }));
-  document.querySelectorAll('input[name="fresh"]').forEach((r) => r.addEventListener("change", (e) => { state.fresh = e.target.value; syncControls(); update(); }));
   document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", (e) => { state.mode = e.target.value; syncControls(); update(); }));
 
   // The options fold away on a phone (the two ranges above them are what people change most) and stay open on a wide screen.

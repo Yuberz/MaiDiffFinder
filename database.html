@@ -125,14 +125,13 @@ button, select, input { font: inherit; color: inherit; }
 .bar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; }
 .count { font-family: var(--font-display); font-size: 18px; font-weight: 500; margin: 0; min-width: 0; }
 .count b { font-weight: 700; color: var(--accent); }
-/* Search on the left, sort and order on its right. A two-column grid (not wrapping flex) so they can never stack. */
-.tools { display: grid; grid-template-columns: minmax(120px, 260px) auto; gap: 8px; align-items: center; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .tools input, .tools select, .tools button {
   min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); min-width: 0;
   font-size: 16px;
 }
 .tools button { cursor: pointer; }
-.tools input { width: 100%; }
+.tools input { width: min(100%, 260px); }
 .sortbox { display: flex; gap: 8px; min-width: 0; }
 .sortbox .iconbtn { width: 42px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 
@@ -214,8 +213,9 @@ button, select, input { font: inherit; color: inherit; }
   .nav a { flex: 1; justify-content: center; min-height: 44px; }
   .bar { flex-direction: column; align-items: stretch; gap: 10px; }
   /* search on the left, sort and order on its right, all on one row */
-  .tools { grid-template-columns: minmax(0, 1fr) auto; width: 100%; }
-  .tools input { min-width: 0; min-height: 46px; }
+  .tools { flex-wrap: nowrap; width: 100%; }
+  .tools input { flex: 1 1 0; width: auto; min-width: 0; min-height: 46px; }
+  .sortbox { flex: none; }
   .sortbox select { max-width: 42vw; min-height: 46px; }
   .sortbox .iconbtn { width: 46px; min-height: 46px; }
   .grid { grid-template-columns: 1fr; }
@@ -280,15 +280,8 @@ button, select, input { font: inherit; color: inherit; }
 .chip .kv { opacity: 0.85; }
 .chip.off { opacity: 0.32; }
 .chip .sl { font-family: var(--font-body); font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; }
-.info > summary {
-  cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 6px 12px;
-  font-size: 14px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); user-select: none;
-}
-.info > summary::-webkit-details-marker { display: none; }
-.info > summary:hover { color: var(--ink); border-color: var(--muted); }
-.info > summary::after { content: ""; width: 8px; height: 8px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); margin: -4px 2px 0 0; transition: transform 0.15s; }
-.info[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
-.info[open] > summary { margin-bottom: 10px; }
+.info > summary { cursor: pointer; font-size: 13px; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
+.info[open] > summary { margin-bottom: 8px; }
 .info dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 10px; font-size: 13px; }
 .info dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; padding-top: 2px; }
 .info dd { margin: 0; overflow-wrap: anywhere; }
@@ -637,10 +630,6 @@ function sortItems(list, spec, ctx, desc, seed) {
 //#region shared page helpers (DOM)
 const $ = (id) => document.getElementById(id);
 
-function versionIndexer(data) {
-  return (code) => data.versionStarts.reduce((idx, start, i) => (code >= start ? i : idx), 0);
-}
-
 function versionNamer(data) {
   return (code) => {
     let idx = 0;
@@ -648,19 +637,6 @@ function versionNamer(data) {
     return data.versions[idx];
   };
 }
-
-// "New" songs: the region's current game version and the one before it, plus anything newer. The current version is
-// the latest one with a real batch of songs (at least minBatch) in that region, so a single early-released song from
-// the next version does not move it. versionIdxs: the game-version index of every song in the region.
-// Returns { latest, from }: a song is new when its version index is >= from.
-function newVersionRange(versionIdxs, minBatch = 10) {
-  const count = {};
-  for (const v of versionIdxs) count[v] = (count[v] || 0) + 1;
-  const latest = Math.max(0, ...Object.keys(count).map(Number).filter((v) => count[v] >= minBatch));
-  return { latest, from: Math.max(0, latest - 1) };
-}
-// "CiRCLE PLUS, CiRCLE": the version names a range stands for, newest first.
-const newVersionNames = (names, r) => [r.latest, r.from].filter((v, i, a) => a.indexOf(v) === i).map((i) => names[i]).join(", ");
 
 function jacketHTML(s, atlas) {
   return `<div class="jacket" style="--cols:${atlas.cols};--c:${s.j % atlas.cols};--r:${Math.floor(s.j / atlas.cols)}" role="img" aria-label="Jacket"></div>`;
@@ -826,14 +802,17 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   const designers = [...new Set(songs.flatMap((s) => s.c.map((c) => c[6])).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   // "New" songs are the ones from the region's current game version and the one before it (what the rating
   // system counts as new); anything from a later version counts too. The current version is the latest one with
-  // a real batch of songs in that region (see newVersionRange), so a single early-released song from the next
+  // a real batch of songs in that region (at least MIN_BATCH), so a single early-released song from the next
   // version does not move it. All of this comes from the data, so it follows every rebuild.
-  const newRange = {};
+  const MIN_BATCH = 10;
+  const latestVersion = {};
   for (const [key, R] of Object.entries(REGIONS)) {
-    newRange[key] = newVersionRange(songs.filter((s) => (s.p & R.bit) && !(R.ri ? s.xi : s.x)).map((s) => (R.ri ? s.vii : s.vi)));
+    const count = {};
+    songs.forEach((s) => { if ((s.p & R.bit) && !(R.ri ? s.xi : s.x)) { const v = R.ri ? s.vii : s.vi; count[v] = (count[v] || 0) + 1; } });
+    latestVersion[key] = Math.max(0, ...Object.keys(count).map(Number).filter((v) => count[v] >= MIN_BATCH));
   }
-  const newFrom = Object.fromEntries(Object.entries(newRange).map(([k, r]) => [k, r.from]));
-  const newNames = (key) => newVersionNames(DATA.versions, newRange[key]);
+  const newFrom = Object.fromEntries(Object.entries(latestVersion).map(([k, v]) => [k, Math.max(0, v - 1)]));
+  const newNames = (key) => [latestVersion[key], newFrom[key]].filter((v, i, a) => a.indexOf(v) === i).map((i) => DATA.versions[i]).join(", ");
   const NOTE_KINDS = ["Total notes", "Tap", "Hold", "Slide", "Touch", "Break"];
 
   const defaults = () => ({
@@ -998,11 +977,10 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     }).join("");
     const dl = [
       ["Genre", esc(DATA.genres[s.g])],
-      ...(s.oi != null ? [["Version (Japan)", esc(versionName(s.o))], ["Version (International)", esc(versionName(s.oi))]] : [["Version", esc(versionName(s.o))]]),
+      ["Version", s.oi != null ? `Japan ${esc(versionName(s.o))} &middot; International ${esc(versionName(s.oi))}` : esc(versionName(s.o))],
       ["BPM", esc(s.b || "?")],
-      ["Added (Japan)", fmtDate(s.d[0]) || "&ndash;"], ["Added (International)", fmtDate(s.d[1]) || "&ndash;"],
-      s.d[2] || s.d[3] ? ["Updated (Japan)", fmtDate(s.d[2]) || "&ndash;"] : null,
-      s.d[2] || s.d[3] ? ["Updated (International)", fmtDate(s.d[3]) || "&ndash;"] : null,
+      ["Added", `Japan ${fmtDate(s.d[0]) || "&ndash;"} &middot; International ${fmtDate(s.d[1]) || "&ndash;"}`],
+      s.d[2] || s.d[3] ? ["Updated", `Japan ${fmtDate(s.d[2]) || "&ndash;"} &middot; International ${fmtDate(s.d[3]) || "&ndash;"}`] : null,
       s.d[4] ? ["Release", fmtDate(s.d[4])] : null,
       s.u && s.u[1] ? ["Utage note", esc(s.u[1])] : null,
       s.w ? ["Wiki", `<a href="${esc(s.w)}" target="_blank" rel="noopener">Open page</a>`] : null,
