@@ -323,7 +323,7 @@ function sortMatches(list, mode, desc, seed) {
     if (!current.length) {
       empty.innerHTML = `<strong>No songs match</strong>${all.length && q ? "Try a different search." : "Try widening a range, or turn on both chart types."}`;
     }
-    $("foot").innerHTML = `${songs.length} songs loaded (${REGION_NAMES[state.region]} version${state.region === "usa" ? ": the International songs minus the ones the USA release does not have" : ""}). Both players are on the same chart type, and can pick the same difficulty. Tap or hover a Japanese title for its romaji and English. The English titles are unofficial translations. Song data from <a href="https://github.com/zvuc/otoge-db" target="_blank" rel="noopener">Otoge DB</a>, chart constants are community estimates. Jackets belong to SEGA.`;
+    $("foot").innerHTML = `${songs.length} songs loaded (${REGION_NAMES[state.region]} version${state.region === "usa" ? ": the International songs minus the ones the USA release does not have" : ""}). Both players are on the same chart type, and can pick the same difficulty. Tap or hover a Japanese title for its romaji and English. The English titles are unofficial translations. Song data from <a href="https://github.com/zvuc/otoge-db" target="_blank" rel="noopener">Otoge DB</a>, chart constants are community estimates. Jackets belong to SEGA.${DATA.built ? ` Built ${esc(DATA.built)}.` : ""}`;
   }
 
   const update = () => { shown = PAGE; save(); render(); };
