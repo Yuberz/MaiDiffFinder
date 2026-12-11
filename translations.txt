@@ -708,7 +708,7 @@ with U ||  ||
 『んっあっあっ。』 || 『N-ah-ah.』 || Hmm, Ah, Ah.
 『ウソテイ』 ～一回戦せりなvsしろなvsなずな～ || "Usotei" ~Ikkaisen Serina vs Shirona vs Nazuna~ || "Usotei" ~Round 1: Serina vs Shirona vs Nazuna~
 【東方ニコカラ】秘神マターラ feat.魂音泉【IOSYS】 || [Tōhō Nikokara] Hishin Matāra feat. Tamaonsen [IOSYS] || [Touhou Nico Karaoke] Secret God Matara feat. Tamaonsen [IOSYS]
-あいたい星人 || Aitai Seijin || The Alien Who Wants to See You
+あいたい星人 || Aitai Seijin || Aitai-lians
 あつすぎの歌 || Atsusugi no Uta || The Too-Hot Song
 あなたは世界の終わりにずんだを食べるのだ || Anata wa Sekai no Owari ni Zunda o Taberu no da || At the End of the World, You Will Eat Zunda
 あねぺったん || Anepettan ||
@@ -718,12 +718,12 @@ with U ||  ||
 いっしそう電☆舞舞神拳！ || Isshi Sōden ☆ Maimai Shinken! || Passed to One Heir ☆ Maimai Divine Fist!
 いっぱい食べる君が好きだよ || Ippai Taberu Kimi ga Suki da yo || I Love You Eating So Much
 いーあるふぁんくらぶ || Ī Aru Fan Kurabu ||
-うい麦畑でつかまえて || Ui Mugibatake de Tsukamaete || Catcher in the Ui Wheat Field
+うい麦畑でつかまえて || Ui Mugibatake de Tsukamaete || Catcher in the Ui
 うぇいびー || Ueibī ||
 うたかたよいかないで || Utakata yo Ikanaide || Dream Away
 えれくとりっく・えんじぇぅ ||  || Electric Angel
 おくすり飲んで寝よう || Okusuri Nonde Neyō || Let's Take Our Medicine and Sleep
-おこちゃま戦争 || Okochama Sensō || Kiddie War
+おこちゃま戦争 || Okochama Sensō || Childish War
 おちゃめ機能 || Ochame Kinō || Playful Function
 おても☆Yan || Otemo ☆ Yan ||
 おとせサンダー ||  || Drop Thunder
@@ -735,7 +735,7 @@ with U ||  ||
 お返事まだカナ？おじさん構文！ || Ohenji Mada Kana? Ojisan Kōbun! || Still Waiting for a Reply? Middle-Aged Man Text Style!
 お願い！コンコンお稲荷さま || Onegai! Konkon Oinari-sama || Please! Konkon Lord Inari
 かせげ！ジャリンコヒーロー ||  || Earn It! Pocket-Change Hero
-からくりピエロ ||  || Mechanical Pierrot
+からくりピエロ || Karakuri Pierrot || Clockwork Clown
 きたさいたま2000 ||  || North Saitama 2000
 きみのためなら死ねる || Kimi no Tame nara Shineru || I'd Die for You
 きゅうくらりん || Kyū Kurarin ||
@@ -747,6 +747,7 @@ with U ||  ||
 ここからはじまるプロローグ。 ||  || The Prologue Starts Here.
 ここからはじまるプロローグ。 (Kanon Remix) ||  || The Prologue Starts Here. (Kanon Remix)
 このふざけた素晴らしき世界は、僕の為にある || Kono Fuzaketa Subarashiki Sekai wa, Boku no Tame ni Aru || This Silly, Wonderful World Exists for Me
+このふざけた素晴らしき世界は、僕の為にある || Kono Fuzaketa Subarashiki Sekai wa, Boku no Tame ni Aru || This Fucked Up, Wonderful World Exists for Me
 このピアノでお前を8759632145回ぶん殴る || Kono Piano de Omae o 8759632145-kai Bunnaguru || I'll Punch You 8,759,632,145 Times With This Piano
 ごはん食べヨ || Gohan Tabe yo || Let's Eat
 さくゆいたいそう || Sakuyui Taisō ||
@@ -757,7 +758,7 @@ with U ||  ||
 しゅわスパ大作戦☆ || Shuwa Supa Daisakusen ☆ || Fizzy Spa Grand Operation ☆
 しゅ～しん？変身☆ハカイシンzzZ || Shū~shin? Henshin ☆ Hakaishin zzZ || Bedtime? Transform ☆ God of Destruction zzZ
 しんでしまうとはなさけない！ || Shinde Shimau to wa Nasakenai! || How Pathetic to Die!
-すろぉもぉしょん || Surō Mō Shon || Slow Motion
+すろぉもぉしょん || Surō Mō Shon || SLoWMoTIoN
 すーぱーぬこになりたい || Sūpā Nuko ni Naritai || I Want to Become a Super Neko
 すーぱーぬこになれんかった || Sūpā Nuko ni Narenkatta || I Couldn't Become a Super Neko
 ずんだもんの朝食　〜目覚ましずんラップ〜 || Zundamon no Chōshoku ~Mezamashi Zun Rappu~ || Zundamon's Breakfast ~Wake-Up Zun Rap~
@@ -765,7 +766,7 @@ with U ||  ||
 その群青が愛しかったようだった || Sono Gunjō ga Itoshikatta Yō datta || That Ultramarine Seemed Dear to Me
 ただ選択があった || Tada Sentaku ga Atta || There Was Only a Choice
 だからパンを焼いたんだ || Dakara Pan o Yaita nda || So I Baked Bread
-だから僕は音楽を辞めた || Dakara Boku wa Ongaku o Yameta || That's Why I Quit Music
+だから僕は音楽を辞めた || Dakara Boku wa Ongaku o Yameta || That's Why I Gave Up On Music
 だれかの心臓になれたなら || Dareka no Shinzō ni Nareta nara || If I Could Become Someone's Heart
 だんだん早くなる || Dandan Hayaku Naru || Gradually Getting Faster
 ちがう!!! ||  || That's Wrong!!!
@@ -797,7 +798,7 @@ with U ||  ||
 はちみつアドベンチャー ||  || Honey Adventure
 はやくそれになりたい！ || Hayaku Sore ni Naritai! || I Want to Become That Soon!
 はんぶんこ ||  || Half Each
-ばかみたい【Taxi Driver Edition】 ||  || Like a Fool [Taxi Driver Edition]
+ばかみたい【Taxi Driver Edition】 ||  || Baka Mitai [Taxi Driver Edition]
 ぱくぱく☆がーる ||  || Munch Munch ☆ Girl
 ぱぱぱらビーチ || Papapara Bīchi ||
 ひれ伏せ愚民どもっ！ || Hirefuse Gumin-domo! || Bow Down, You Fools!
@@ -810,8 +811,8 @@ with U ||  ||
 ぽわわん劇場 || Powawan Gekijō || Powawan Theater
 まっすぐ→→→ストリーム！ ||  || Straight →→→ Stream!
 まにまに || Manimani ||
-み　む　かｩ　わ　ナ　イ　ス　ト　ラ　イ || Mi Mu Ka U Wa Na I Su To Ra I ||
-みくみくにしてあげる♪【してやんよ】 ||  || I'll Give You the Miku Miku Treatment ♪ [I'll Do It]
+み　む　かｩ　わ　ナ　イ　ス　ト　ラ　イ || Mi Mu Ka U Wa Na I Su To Ra I || Mimukauwa Nice Try
+みくみくにしてあげる♪【してやんよ】 ||  || I'll Miku-Miku You♪ (For Reals)
 みなえをチェック！ ||  || Check Out Minae!
 みんなの ||  || Everyone's
 みんなのマイマイマー || Minnano Maimaimā ||
@@ -872,9 +873,9 @@ with U ||  ||
 ウィーアーピコピコハンマーズ!!!! || Wī Ā Piko Piko Hanmāzu!!!! || We are Piko Piko Hammers!!!!
 ウサテイ || Usatei ||
 ウタヒメナイトストーム || Utahime Naito Sutōmu || Songstress Night Storm
-ウッーウッーウマウマ(ﾟ∀ﾟ) ||  || Uh-Uh-Yummy-Yummy (ﾟ∀ﾟ)
+ウッーウッーウマウマ(ﾟ∀ﾟ) || u-u-umauma (ﾟ∀ﾟ) || Caramelldansen (ﾟ∀ﾟ)
 ウマイネームイズうまみちゃん ||  || My Name Is Umami-chan
-ウミユリ海底譚 || Umiyuri Kaitei Tan || Sea Lily Undersea Tale
+ウミユリ海底譚 || Umiyuri Kaitei Tan || Tale of the Deep-sea Lily
 ウルトラトレーラー || Urutora Torērā || Ultra Trailer
 エイプリルスター || Eipuriru Sutā || April Star
 エイリアンエイリアン || Eirian Eirian || Alien Alien
@@ -898,7 +899,7 @@ with U ||  ||
 オーディエンスを沸かす程度の能力 feat.タイツォン || Ōdiensu o Wakasu Teido no Nōryoku feat. Taitsuon || The Ability to Get the Audience Hyped, More or Less feat. Taitson
 オーバーライド ||  || Override
 オールマスター ||  || All Master
-カゲロウデイズ || Kagerō Deizu || Heat Haze Days
+カゲロウデイズ || Kagerō Deizu || Heat Haze Daze
 カラッポ・ノンフィクション || Karappo Nonfikushon || Empty Nonfiction
 カラフル×メロディ ||  || Colorful × Melody
 カーニバルハッピー || Kānibaru Happī || Kanibaru Happy
@@ -917,7 +918,7 @@ with U ||  ||
 キリキリ舞Mine || Kirikirimai Mine || Flustered Mine
 キレキャリオン || Kirekyarion ||
 ギリギリ最強あいまいみー！ || Girigiri Saikyō Aimaimī! || Barely the Strongest, Ambiguous Me!
-クノイチでも恋がしたい || Kunoichi demo Koi ga Shitai || Even a Kunoichi Wants to Fall in Love
+クノイチでも恋がしたい || Kunoichi demo Koi ga Shitai || Even a Kunoichi Needs Love
 クレイジークレイジーダンサーズ || Kureijī Kureijī Dansāzu || Crazy Crazy Dancers
 クレイジー・ビート || Kureijī Bīto || Crazy Beat
 クロノイデア ||  || Chrono Idea
@@ -988,12 +989,12 @@ with U ||  ||
 タカハせ！名人マン || Takahase! Meijin Man ||
 タケモトピアノCMソング ||  || Takemoto Piano Commercial Song
 タテマエと本心の大乱闘 || Tatemae to Honshin no Dairantō || Public Face vs. True Feelings Brawl
-ダイダイダイダイダイキライ || Dai Dai Dai Dai Dai Kirai || Hate, Hate, Hate, Hate, Hate
+ダイダイダイダイダイキライ || Dai Dai Dai Dai Dai Kirai ||  I Hate-Hate-Hate-Hate-Hate it!
 ダブルラリアット || Daburu Rariatto || Double Lariat
 ダンシング☆サムライ ||  || Dancing ☆ Samurai
 ダンスロボットダンス || Dansu Robotto Dansu || Dance Robot Dance
 ダーリンダンス ||  || Darling Dance
-チェリーポップ || Cherīpoppu ||
+チェリーポップ || Cherīpoppu || Cherry Pop
 チエルカ／エソテリカ || Chieruka / Esoterika ||
 チュルリラ・チュルリラ・ダッダッダ！ || Chururira Chururira Daddadda! ||
 チューリングの跡 || Chūringu no Ato || Turing's Traces
@@ -1039,7 +1040,7 @@ with U ||  ||
 ネガティブ進化論 || Negatibu Shinkaron || Negative Theory of Evolution
 ネクロファンタジア～Arr.Demetori ||  || Necrofantasia ~Arr. Demetori
 ネコ日和。 || Neko Biyori. || Cat Weather.
-ネトゲ廃人シュプレヒコール || Netoge Haijin Shuprehikōru || Online Game Addict Sprechchor
+ネトゲ廃人シュプレヒコール || Netoge Haijin Shuprehikōru || Online Game Addict's Sprechchor
 ネ！コ！ ||  || Cat!
 ノイローゼ ||  || Neurosis
 ノンブレス・オブリージュ || Nonburesu Oburīju || Non-Breath Oblige
@@ -1070,8 +1071,8 @@ with U ||  ||
 ヒアソビ ||  || Playing With Fire
 ヒステリックナイトガール || Hisuterikku Naito Gāru || Hysteric Night Girl
 ヒトガタ ||  || Human Figure
-ヒバナ ||  || Spark
-ヒバリ ||  || Skylark
+ヒバナ || Hibana || Spark
+ヒバリ || Hibari || Skylarks
 ヒミツCULT ||  || Secret CULT
 ビターチョコデコレーション || Bitā Choko Dekorēshon || Bitter Chocolate Decoration
 ビビデバ || Bibideba || Bibidiba
@@ -1127,17 +1128,17 @@ with U ||  ||
 モ°ルモ°ル (MZK Skippin' Remix) || Mo. Rumo. Ru (MZK Skippin' Remix) ||
 モエチャッカファイア || Moe Chakka Faia ||
 モザイクロール || Mozaiku Rōru || Mosaic Roll
-モニタリング ||  || Monitoring
-モニタリング (Best Friend Remix) || Monitaringu (Best Friend Remix) ||
+モニタリング || Monitaringu || Monitoring
+モニタリング (Best Friend Remix) || Monitaringu (Best Friend Remix) || Monitoring (Best Friend Remix)
 モンスターカミング || Monsutā Kamingu || Monster Coming
 モンダイナイトリッパー！ || Mondai Naito Rippā! || Problem Night Ripper!
 ヤミツキ ||  || Addicted
-ヤミナベ!!!! || Yami Nabe!!!! || Mystery Hot Pot!!!!
+ヤミナベ!!!! || Yaminabe!!!! || Dark Hot Pot!!!!
 ユビキリ ||  || Pinky Swear
 ユメヒバナ ||  || Dream Spark
 ヨミビトシラズ || Yomibito Shirazu || Poet Unknown
 ライアーダンサー ||  || Liar Dancer
-ラグトレイン ||  || Rag Train
+ラグトレイン || Ragu Torein || Lagtrain
 ラストピースに祝福と栄光を || Rasuto Pīsu ni Shukufuku to Eikō o || Blessings and Glory to the Last Piece
 ラットが死んだnew words || Ratto ga Shinda new words || The Rat Died new words
 ラビットホール || Rabitto Hōru || Rabbit Hole
@@ -1145,7 +1146,7 @@ with U ||  ||
 ラブチーノ || Rabuchīno ||
 ラブリー☆えんじぇる!! ||  || Lovely ☆ Angel!!
 ラプラスショコラ || Rapurasu Shokora || Laplace's Chocolat
-ラヴィ || Ravi ||
+ラヴィ || Ravi || Lavie
 リアライズ ||  || Realize
 リスペク風神 || Risupeku Fūjin || Respect Fujin (the Wind God)
 リッジでリッジでGO!GO!GO! -GMT mashup- ||  || Ridge, Ridge GO!GO!GO! -GMT mashup-
@@ -1157,8 +1158,8 @@ with U ||  ||
 ルミネイション || Rumineishon ||
 レッツゴー!陰陽師 || Rettsu Gō! Onmyōji || Let's Go! Onmyoji
 レーイレーイ || Rēirēi ||
-ロウワー ||  || Lower
-ロキ ||  || Loki
+ロウワー ||  || Lower one's eyes
+ロキ || Roki || ROKI
 ロストワンの号哭 || Rosuto Wan no Gōkoku || The Wail of the Lost One
 ロストワードクロニカル || Rosuto Wādo Kuronikaru || Lost Word Chronicle
 ロミオとシンデレラ ||  || Romeo and Cinderella
@@ -1183,8 +1184,8 @@ with U ||  ||
 不思議の国のクリスマス || Fushigi no Kuni no Kurisumasu || Christmas in Wonderland
 不機嫌なスリーカード || Fukigen na Surī Kādo || Grumpy Three of a Kind
 不毛！ || Fumō! || Futile!
-乙女解剖 || Otome Kaibō || Maiden Dissection
-二息歩行 || Nisoku Hokō || Two-Breath Walking
+乙女解剖 || Otome Kaibō || Otome Dissection
+二息歩行 || Nisoku Hokō || Two-Breaths Walking
 人マニア || Hito Mania || People Mania
 人生リセットボタン || Jinsei Risetto Botan || Life Reset Button
 人里に下ったアタイがいつの間にか社畜になっていた件 || Hitozato ni Kudatta Atai ga Itsu no Ma ni ka Shachiku ni Natte ita Ken || How I Came Down to the Human Village and Became a Corporate Drone Before I Knew It
@@ -1218,11 +1219,11 @@ with U ||  ||
 勦滅 || Sōmetsu || Annihilation
 化けの花 || Bake no Hana || The Shapeshifting Flower
 匿名M || Tokumei M || Anonymous M
-千本桜 || Senbonzakura || Thousand Cherry Trees
+千本桜 || Senbonzakura || Thousand Cherry Blossoms
 単一指向性オーバーブルーム || Tan'itsu Shikōsei Ōbā Burūmu || Unidirectional Overbloom
 厨病激発ボーイ || Chūbyō Gekihatsu Bōi || Chuunibyou Outburst Boy
 右に曲ガール || Migi ni Magāru || Turn Right, Girl
-右肩の蝶 || Migikata no Chō || The Butterfly on the Right Shoulder
+右肩の蝶 || Migikata no Chō || Butterfly on Your Right Shoulder
 吉原ラメント || Yoshiwara Ramento || Yoshiwara Lament
 君だったから || Kimi datta kara || Because It Was You
 命に嫌われている || Inochi ni Kirawarete iru || Hated by Life
@@ -1259,8 +1260,8 @@ with U ||  ||
 奇々解体 || Kiki Kaitai || Bizarre Dismantlement
 奏者はただ背中と提琴で語るのみ || Sōsha wa Tada Senaka to Baiorin de Kataru nomi || The Player Speaks Only Through Their Back and Violin
 好きな惣菜発表ドラゴン || Suki na Sōzai Happyō Doragon || Favorite Side Dish Announcement Dragon
-好き！雪！本気マジック || Suki! Yuki! Honki Majikku || Love! Snow! Serious Magic
-妄想感傷代償連盟 || Mōsō Kanshō Daishō Renmei || Delusion Sentiment Compensation League
+好き！雪！本気マジック || Suki! Yuki! Honki Majikku || Love! Snow! Really Magic
+妄想感傷代償連盟 || Mōsō Kanshō Daishō Renmei || Delusion Sentiment Compensation Federation / DSCF
 妄想税 || Mōsō-zei || Delusion Tax
 妖精村の月誕祭 ～Lunate Elf || Yōsei-mura no Getsutansai ~Lunate Elf || Moon-Birth Festival of the Fairy Village ~Lunate Elf
 宙天 || Chūten || The Heavens
@@ -1286,7 +1287,7 @@ with U ||  ||
 康莊大道 || Kōsō Daidō || The Highway Lit by Light
 廃墟にいますキャンペーン || Haikyo ni Imasu Kyanpēn || Living in the Ruins Campaign
 廻廻奇譚 || Kaikai Kitan || Spin-Round Strange Tale
-弱虫モンブラン || Yowamushi Monburan || Weakling Mont Blanc
+弱虫モンブラン || Yowamushi Monburan || Coward Montblanc
 強風オールバック || Kyōfū Ōrubakku || Strong Wind Slicked-Back Hair
 彗星ハネムーン || Suisei Hanemūn || Comet Honeymoon
 彩りキャンバス || Irodori Kyanbasu || Colorful Canvas
@@ -1403,7 +1404,7 @@ with U ||  ||
 砂の惑星 feat. HATSUNE MIKU || Suna no Wakusei feat. HATSUNE MIKU || Planet of Sand feat. HATSUNE MIKU
 神々が恋した幻想郷 || Kamigami ga Koishita Gensōkyō || The Gensokyo the Gods Fell in Love With
 神々の祈り || Kamigami no Inori || Prayer of the Gods
-神っぽいな || Kamippoi na || Seems Godlike
+神っぽいな || Kamippoi na || God-ish
 神威 || Kamui || Kamui
 神室雪月花 || Kamuro Setsugekka || Kamuro Snow, Moon, Flowers
 福宿音屋魂音泉 || Fukuyadoru Otoya Tamaonsen ||
@@ -1446,7 +1447,7 @@ with U ||  ||
 脳漿炸裂ガール || Nōshō Sakuretsu Gāru || Exploding Brains Girl
 腐れ外道とチョコレゐト || Kusare Gedō to Chokorēto || The Rotten Villain and Chocolate
 自傷無色 || Jishō Mushoku || Self-Injury, Colorless
-色は匂へど散りぬるを || Iro wa Nioedo Chirinuru o || Though Colors Bloom, They Fade
+色は匂へど散りぬるを || Iro wa Nioedo Chirinuru o || ven the Blossoming Flowers Will Eventually Scatter
 色彩過剰のダイアリーミュージック || Shikisai Kajō no Daiarī Myūjikku || Diary Music of Excessive Color
 花と、雪と、ドラムンベース。 || Hana to, Yuki to, Doramunbēsu. || Flowers, Snow, and Drum 'n' Bass.
 花となれ || Hana to Nare || Become a Flower
