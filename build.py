@@ -136,10 +136,7 @@ def _zr_compact(data: dict):
     out = []
     for s in data["songs"]:
         rows = []
-        bits = 0                                            # regions the song is live in: 1 Japan, 2 International, 4 USA
         for sh in s.get("sheets", []):
-            rg = sh.get("regions") or {}
-            bits |= (1 if rg.get("jp") else 0) | (2 if rg.get("intl") else 0) | (4 if rg.get("usa") else 0)
             if sh.get("type") not in _ZR_TYPES or sh.get("difficulty") not in _ZR_SLOTS:
                 continue
             lv = sh.get("levelValue")
@@ -152,8 +149,8 @@ def _zr_compact(data: dict):
             notes = [nc.get(k) or 0 for k in ("total", "tap", "hold", "slide", "touch", "break")] if nc.get("total") else 0
             rows.append([_ZR_TYPES[sh["type"]], _ZR_SLOTS[sh["difficulty"]], const(base), const(intl),
                          sh.get("noteDesigner") or "", notes])
-        if rows or bits:
-            out.append([s["title"], s.get("artist", ""), rows, bits])
+        if rows:
+            out.append([s["title"], s.get("artist", ""), rows])
     return out
 
 
@@ -166,7 +163,6 @@ def load_zetaraku(cache: Path):
         if local:
             raw = Path(local).read_text(encoding="utf-8")
         else:
-            say("zetaraku data.json: downloading (about 5 MB, up to 60 s) ...")
             with urllib.request.urlopen(ZETARAKU_URL, timeout=60) as resp:
                 raw = resp.read().decode("utf-8")
         data = json.loads(raw)
@@ -177,16 +173,16 @@ def load_zetaraku(cache: Path):
                           ensure_ascii=False, separators=(",", ":"))
         if not cache.exists() or cache.read_text(encoding="utf-8") != text:
             cache.write_text(text, encoding="utf-8")
-        say(f"zetaraku data: {'read locally' if local else 'downloaded'}, {len(compact)} songs, updated {data.get('updateTime', '?')[:10]}")
+        print(f"zetaraku data: {'read locally' if local else 'downloaded'}, {len(compact)} songs, updated {data.get('updateTime', '?')[:10]}")
     except Exception as e:
         if not cache.exists():
-            say(f"warning: could not get zetaraku data ({e}) and there is no cached {cache.name}; using otoge-db only")
+            print(f"warning: could not get zetaraku data ({e}) and there is no cached {cache.name}; using otoge-db only")
             return {}
-        say(f"warning: could not get zetaraku data ({e}); using the cached copy")
+        print(f"warning: could not get zetaraku data ({e}); using the cached copy")
         text = cache.read_text(encoding="utf-8")
     index = {}
-    for title, artist, rows, *rest in json.loads(text)["songs"]:
-        index.setdefault(_zr_key(title), []).append((artist, {(r[0], r[1]): r for r in rows}, rest[0] if rest else 0))
+    for title, artist, rows in json.loads(text)["songs"]:
+        index.setdefault(_zr_key(title), []).append((artist, {(r[0], r[1]): r for r in rows}))
     return index
 
 
@@ -198,142 +194,6 @@ def zr_charts(zr: dict, title: str, artist: str):
         if len(cands) != 1:
             return {}
     return cands[0][1] if cands else {}
-
-
-def zr_intl_keys(zr: dict) -> set:
-    """Normalised titles zetaraku lists as live on the International version."""
-    return {k for k, cands in zr.items() if any(c[2] & 2 for c in cands)}
-
-
-def load_intl_scrape(path: Path):
-    """intl-songs.json from fetch_intl.py (the official player site's list): returns (normalised titles, date)."""
-    if not path.exists():
-        return set(), ""
-    try:
-        d = json.loads(path.read_text(encoding="utf-8"))
-        keys = {_zr_key(title) for title in d["songs"]}
-        if len(keys) < 1000:
-            raise ValueError(f"only {len(keys)} songs")
-        return keys, str(d.get("fetched", ""))
-    except Exception as e:
-        say(f"warning: ignoring {path.name} ({e})")
-        return set(), ""
-
-
-def load_overrides(path: Path):
-    """region-overrides.json: {"add_intl": [titles], "remove_intl": [titles]}, both optional. Returns two key sets."""
-    if not path.exists():
-        return set(), set()
-    try:
-        d = json.loads(path.read_text(encoding="utf-8"))
-        add, rem = {_zr_key(x) for x in d.get("add_intl", [])}, {_zr_key(x) for x in d.get("remove_intl", [])}
-    except Exception as e:
-        sys.exit(f"Could not read {path.name}: {e}")
-    return add, rem
-
-
-def intl_extra_records(jp_records, add_keys, have_keys):
-    """Japan records to treat as International songs: listed by zetaraku or region-overrides.json but missing
-    from otoge-db's International list. They keep their Japan levels (International levels are the same for
-    almost every song)."""
-    out = []
-    for r in jp_records:
-        k = _zr_key(r.get("title", ""))
-        if k in add_keys and k not in have_keys and not r.get("deleted_date") and r.get("intl") != "2":
-            out.append(dict(r, intl="1"))
-    return out
-
-
-def build_info(src: Path, scraped_on: str) -> str:
-    """One line for the page footers: when this build ran and which data went into it."""
-    import subprocess
-    from datetime import datetime, timezone
-    parts = [datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")]
-    try:
-        r = subprocess.run(["git", "log", "-1", "--format=%cs"], cwd=src, capture_output=True, text=True, timeout=20)
-        if r.returncode == 0 and r.stdout.strip():
-            parts.append(f"otoge-db {r.stdout.strip()}")
-    except Exception:
-        pass
-    parts.append(f"official International list {scraped_on}" if scraped_on else "no official International list")
-    return ", ".join(parts)
-
-
-def explain_title(query, jp_records, intl_records, zr, scraped_keys, scraped_data, ov_add, ov_remove, db_songs, regions):
-    """--why: where one title came from, so a missing song can be traced to the source that lacks it."""
-    k = _zr_key(query)
-    hits = sorted({r["title"] for r in jp_records + intl_records if k in _zr_key(r.get("title", ""))})
-    say(f"why: searching for '{query}'. otoge-db titles containing it: {hits[:8] or 'none'}")
-    exact = [h for h in hits if _zr_key(h) == k] or hits[:1]
-    title = exact[0] if exact else query
-    key = _zr_key(title)
-    def flags(records):
-        return [(r.get("intl"), "deleted " + str(r.get("deleted_date")) if r.get("deleted_date") else "live", "utage" if r.get("lev_utage") else "normal")
-                for r in records if _zr_key(r.get("title", "")) == key]
-    say(f"  otoge-db Japan file:         {flags(jp_records) or 'not listed'}")
-    say(f"  otoge-db International file: {flags(intl_records) or 'not listed'}   (intl flag: 1 = on International, 0 = Japan only)")
-    zc = zr.get(key, [])
-    say(f"  zetaraku data:               " + (f"listed, live in region bits {[c[2] for c in zc]} (1 Japan, 2 International, 4 USA)" if zc else "not listed"))
-    official = [t for t in scraped_data if _zr_key(t) == key]
-    say(f"  official International list: " + (f"listed {official}" if official else ("not listed" if scraped_keys else "no list loaded (intl-songs.json missing, too small, or --no-scrape)")))
-    say(f"  region-overrides.json:       add_intl={key in ov_add}, remove_intl={key in ov_remove}")
-    ds = [s for s in db_songs if _zr_key(s["t"]) == key]
-    names = lambda p: [n for bit, n in ((1, "Japan"), (2, "International"), (4, "USA")) if p & bit] or ["none"]
-    for s in ds:
-        say(f"  RESULT database page: {s['t']} is in {', '.join(names(s['p']))}" + (" (removed)" if s.get("x") or s.get("xi") else ""))
-    if not ds:
-        say("  RESULT database page: not present at all (otoge-db has no record of it, so there is no chart data to show)")
-    for r, songs in regions.items():
-        say(f"  RESULT pair finder {r}: {'present' if any(_zr_key(s['t']) == key for s in songs) else 'absent'}")
-
-
-def run_intl_scraper(skip: bool = False) -> None:
-    """Runs fetch_intl.py (the official International song list) on every build. It never stops the build: with no
-    credentials it is skipped, and when it fails the existing intl-songs.json is used."""
-    import subprocess
-    if skip:
-        say("official International list: skipped (--no-scrape)")
-        return
-    say("official International list: running fetch_intl.py (logs in to the official site, about a minute) ...")
-    r = subprocess.run([sys.executable, "-u", str(HERE / "fetch_intl.py")])     # -u: its progress shows up live
-    if r.returncode == 2:
-        say("official International list: skipped, no SEGA ID in .env (see README); using the existing intl-songs.json if any")
-    elif r.returncode != 0:
-        say("warning: the official International list could not be fetched; using the existing intl-songs.json if any")
-
-
-def ensure_otoge_db(arg, update: bool) -> Path:
-    """The otoge-db 'maimai' folder to build from, fetching or updating it with git when asked."""
-    import subprocess
-    def git(*a, cwd):
-        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True)
-    if arg:
-        path = Path(arg).resolve()
-        if update:
-            r = git("pull", "--ff-only", cwd=path)
-            say("otoge-db: " + (r.stdout.strip().splitlines() or ["pull finished"])[-1] if r.returncode == 0
-                  else f"warning: git pull failed in {path} ({r.stderr.strip()[:120]}); using it as it is")
-        return path
-    repo = HERE / "otoge-db"
-    try:
-        if not (repo / ".git").exists():
-            say(f"otoge-db: first run, cloning into {repo} (data plus about 1500 jackets, around 100 MB, can take a few minutes) ...")
-            subprocess.run(["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse",
-                            "https://github.com/zvuc/otoge-db.git", str(repo)], check=True)
-            say("otoge-db: downloading the data and jacket files (the slow part of a first run) ...")
-            subprocess.run(["git", "sparse-checkout", "set", "maimai/data", "maimai/jacket"], cwd=repo, check=True)
-        else:                                               # our own throwaway cache, so discarding local state is fine
-            say("otoge-db: checking for updates ...")
-            subprocess.run(["git", "fetch", "--depth", "1", "origin", "HEAD"], cwd=repo, check=True)
-            subprocess.run(["git", "reset", "--hard", "FETCH_HEAD"], cwd=repo, check=True)
-        when = git("log", "-1", "--format=%cs", cwd=repo).stdout.strip()
-        say(f"otoge-db: up to date (latest commit {when})")
-    except Exception as e:
-        if not (repo / "maimai" / "data").is_dir():
-            sys.exit(f"Could not fetch otoge-db ({e}). Install git, or clone https://github.com/zvuc/otoge-db yourself "
-                     f"and run: python3 build.py PATH/maimai")
-        say(f"warning: could not update otoge-db ({e}); using the copy in {repo}")
-    return repo / "maimai"
 
 
 def _label_ok(label, const) -> bool:
@@ -420,8 +280,8 @@ def auto_romaji(title: str) -> str:
     return " ".join(w[:1].upper() + w[1:] for w in s.split(" "))
 
 
-def load_region(path: Path, region: str, translations, zr=None, extra=(), remove=frozenset()):
-    songs = json.loads(path.read_text(encoding="utf-8")) + list(extra)
+def load_region(path: Path, region: str, translations, zr=None):
+    songs = json.loads(path.read_text(encoding="utf-8"))
     out = []
     for s in songs:
         if s.get("lev_utage"):           # utage (party) charts have no normal levels
@@ -502,7 +362,7 @@ def _bpm_range(bpm: str):
     return (round(min(nums)), round(max(nums))) if nums else None
 
 
-def load_database(data_dir: Path, translations, usa_hidden, zr=None, add_intl=frozenset(), remove_intl=frozenset()):
+def load_database(data_dir: Path, translations, usa_hidden, zr=None):
     """One merged list of songs for database.html.
 
     A song is merged across music-ex.json (Japan), music-ex-intl.json (International) and
@@ -660,61 +520,15 @@ def main():
     translations = load_translations(HERE / "translations.txt")
     usa_hidden = load_usa_hidden(HERE / "usa-hidden-songs.json")
     zr = load_zetaraku(HERE / "zetaraku-extra.json")
-    # International availability: otoge-db's list, plus what zetaraku lists, plus region-overrides.json
-    ov_add, ov_remove = load_overrides(HERE / "region-overrides.json")
-    scraped, scraped_on = load_intl_scrape(HERE / "intl-songs.json")
-    zr_keys = zr_intl_keys(zr)
-    add_intl = ov_add | zr_keys | scraped
-    jp_records = json.loads((data_dir / "music-ex.json").read_text(encoding="utf-8"))
-    intl_records = json.loads((data_dir / "music-ex-intl.json").read_text(encoding="utf-8"))
-    have = {_zr_key(r.get("title", "")) for r in intl_records if r.get("intl") == "1"}
-    extra = intl_extra_records(jp_records, add_intl - ov_remove, have)
-    # official-site titles that still did not land on the International list (no otoge-db record to take charts from)
-    jp_keys = {_zr_key(r.get("title", "")) for r in jp_records if not r.get("deleted_date") and r.get("intl") != "2"}
-    orphan = sorted(k for k in scraped if k not in have and k not in jp_keys)
-    if orphan:
-        say(f"official site list: {len(orphan)} titles have no otoge-db record, so they cannot be shown yet "
-            f"(otoge-db has no chart data for them): {', '.join(orphan[:5])}{' ...' if len(orphan) > 5 else ''}")
-    if extra:
-        def source_of(r):
-            k = _zr_key(r["title"])
-            return "official site" if k in scraped else "zetaraku" if k in zr_keys else "region-overrides.json"
-        by = collections.Counter(source_of(r) for r in extra)
-        say(f"International availability: {len(extra)} songs added that otoge-db lacks "
-              f"({', '.join(f'{n} from {s}' for s, n in by.items())}): "
-              f"{', '.join(sorted({r['title'] for r in extra})[:6])}{' ...' if len(extra) > 6 else ''}")
-    if ov_remove:
-        say(f"International availability: {len(ov_remove)} titles removed by region-overrides.json")
-    newest_intl = max((str(r.get("date_intl_added") or r.get("date_intl_updated") or "") for r in intl_records), default="")
-    if scraped:
-        from datetime import date
-        try:
-            days = (date.today() - date.fromisoformat(scraped_on)).days
-        except ValueError:
-            days = 0
-        say(f"official site list: {len(scraped)} songs, fetched {scraped_on}"
-              + (f" ({days} days old; run fetch_intl.py or check the nightly job)" if days > 7 else ""))
-    if newest_intl.isdigit() and len(newest_intl) == 8 and not scraped:
-        from datetime import date, datetime
-        age = (date.today() - datetime.strptime(newest_intl, "%Y%m%d").date()).days
-        if age > 30:
-            say(f"note: otoge-db's newest International song was added {newest_intl} ({age} days ago). Its International "
-                  f"data comes from a hand-edited wiki and can lag. Run fetch_intl.py (see README) to read the official site, or use region-overrides.json")
-    say("building the pair finder's song lists (International and Japan) ...")
     regions = {
-        "intl": load_region(data_dir / "music-ex-intl.json", "intl", translations, zr, extra, ov_remove),
+        "intl": load_region(data_dir / "music-ex-intl.json", "intl", translations, zr),
         "jp": load_region(data_dir / "music-ex.json", "jp", translations, zr),
     }
     pair_filled = ZR_FILLED["const"]
-    say("building the database's song list (merging Japan, International and removed songs) ...")
-    db_songs, genres = load_database(data_dir, translations, usa_hidden, zr, add_intl - ov_remove, ov_remove)
+    db_songs, genres = load_database(data_dir, translations, usa_hidden, zr)
     if zr:
-        say(f"zetaraku gap fill (database page): {ZR_FILLED['designer']} designers, {ZR_FILLED['notes']} note counts, "
+        print(f"zetaraku gap fill (database page): {ZR_FILLED['designer']} designers, {ZR_FILLED['notes']} note counts, "
               f"{ZR_FILLED['const'] - pair_filled} constants; pair page: {pair_filled} constants")
-    if why:
-        scraped_data = json.loads((HERE / "intl-songs.json").read_text(encoding="utf-8"))["songs"] if scraped else {}
-        explain_title(why, jp_records, intl_records, zr, scraped, scraped_data, ov_add, ov_remove, db_songs, regions)
-        return
     stale = sorted(t for t in usa_hidden if t not in {s["t"] for s in db_songs if s["p"] & 2})
     if stale:
         say(f"note: {len(stale)} titles in the USA hidden list are not on the International list, e.g. {stale[:3]}")
