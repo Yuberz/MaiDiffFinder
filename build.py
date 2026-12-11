@@ -36,6 +36,7 @@ from pathlib import Path
 
 from PIL import Image
 
+ZETARAKU_URL = "https://dp4p6x0xfi5o9.cloudfront.net/maimai/data.json"   # zetaraku's published arcade-songs data
 USA_HIDDEN_URL = "https://raw.githubusercontent.com/zetaraku/arcade-songs-fetch/master/data/maimai/usa-hidden-songs.json"
 
 HERE = Path(__file__).resolve().parent
@@ -95,6 +96,98 @@ def load_usa_hidden(cache: Path):
             return parse(cache.read_text(encoding="utf-8"))
         sys.exit(f"Could not download the USA hidden-songs list ({e}) and there is no cached usa-hidden-songs.json.\n"
                  f"Download {USA_HIDDEN_URL} next to build.py and run again.")
+
+
+# --- zetaraku/arcade-songs gap filler -------------------------------------------------------------------------
+# otoge-db stays the source of truth. zetaraku's published data.json is only used to fill what otoge-db leaves
+# empty: chart designers, note counts and internal-level constants. It never replaces a value otoge-db has.
+# The download is reduced to a small cache (zetaraku-extra.json) that is used when the download fails; with
+# neither, the build simply continues with otoge-db alone. Set MAIMAI_ZETARAKU_FILE to a local data.json to
+# build offline.
+_ZR_TYPES = {"std": 0, "dx": 1}
+_ZR_SLOTS = {"basic": 0, "advanced": 1, "expert": 2, "master": 3, "remaster": 4}
+
+
+def _zr_key(title: str) -> str:
+    return re.sub(r"\s+", "", title or "").lower()
+
+
+def _zr_compact(data: dict):
+    """data.json -> [[title, artist, [[type, slot, constJP, constIntl, designer, notes], ...]], ...]"""
+    out = []
+    for s in data["songs"]:
+        rows = []
+        for sh in s.get("sheets", []):
+            if sh.get("type") not in _ZR_TYPES or sh.get("difficulty") not in _ZR_SLOTS:
+                continue
+            lv = sh.get("levelValue")
+            def const(v):
+                # zetaraku repeats the plain level when it has no real constant; only a different value is real
+                return v if isinstance(v, (int, float)) and v != lv else None
+            base = sh.get("internalLevelValue")
+            intl = (sh.get("regionOverrides") or {}).get("intl", {}).get("internalLevelValue", base)
+            nc = sh.get("noteCounts") or {}
+            notes = [nc.get(k) or 0 for k in ("total", "tap", "hold", "slide", "touch", "break")] if nc.get("total") else 0
+            rows.append([_ZR_TYPES[sh["type"]], _ZR_SLOTS[sh["difficulty"]], const(base), const(intl),
+                         sh.get("noteDesigner") or "", notes])
+        if rows:
+            out.append([s["title"], s.get("artist", ""), rows])
+    return out
+
+
+def load_zetaraku(cache: Path):
+    """Returns {normalised title: [(artist, {(type, slot): row})]} or {} when unavailable."""
+    import os
+    text = None
+    try:
+        local = os.environ.get("MAIMAI_ZETARAKU_FILE")
+        if local:
+            raw = Path(local).read_text(encoding="utf-8")
+        else:
+            with urllib.request.urlopen(ZETARAKU_URL, timeout=60) as resp:
+                raw = resp.read().decode("utf-8")
+        data = json.loads(raw)
+        compact = _zr_compact(data)
+        if len(compact) < 1000:
+            raise ValueError(f"only {len(compact)} songs, expected well over 1000")
+        text = json.dumps({"updateTime": data.get("updateTime", ""), "songs": compact},
+                          ensure_ascii=False, separators=(",", ":"))
+        if not cache.exists() or cache.read_text(encoding="utf-8") != text:
+            cache.write_text(text, encoding="utf-8")
+        print(f"zetaraku data: {'read locally' if local else 'downloaded'}, {len(compact)} songs, updated {data.get('updateTime', '?')[:10]}")
+    except Exception as e:
+        if not cache.exists():
+            print(f"warning: could not get zetaraku data ({e}) and there is no cached {cache.name}; using otoge-db only")
+            return {}
+        print(f"warning: could not get zetaraku data ({e}); using the cached copy")
+        text = cache.read_text(encoding="utf-8")
+    index = {}
+    for title, artist, rows in json.loads(text)["songs"]:
+        index.setdefault(_zr_key(title), []).append((artist, {(r[0], r[1]): r for r in rows}))
+    return index
+
+
+def zr_charts(zr: dict, title: str, artist: str):
+    """The zetaraku charts of one song, or {} when it is not found or is ambiguous."""
+    cands = zr.get(_zr_key(title), [])
+    if len(cands) > 1:
+        cands = [c for c in cands if _zr_key(c[0]) == _zr_key(artist)]
+        if len(cands) != 1:
+            return {}
+    return cands[0][1] if cands else {}
+
+
+def _label_ok(label, const) -> bool:
+    """A constant only fits a chart when it lies inside that chart's level label (13 = 13.0-13.5, 13+ = 13.6-13.9)."""
+    m = re.match(r"\s*(\d+)(\+?)", str(label or ""))
+    if not m or const is None:
+        return False
+    lo = int(m.group(1)) + (0.6 if m.group(2) else 0.0)
+    hi = lo + (0.3 if m.group(2) else 0.5)
+    return lo - 0.001 <= const <= hi + 0.001
+
+
+ZR_FILLED = {"designer": 0, "notes": 0, "const": 0}
 
 
 def version_index(code: int) -> int:
@@ -168,7 +261,7 @@ def auto_romaji(title: str) -> str:
     return " ".join(w[:1].upper() + w[1:] for w in s.split(" "))
 
 
-def load_region(path: Path, region: str, translations):
+def load_region(path: Path, region: str, translations, zr=None):
     songs = json.loads(path.read_text(encoding="utf-8"))
     out = []
     for s in songs:
@@ -186,8 +279,13 @@ def load_region(path: Path, region: str, translations):
                 label = s.get(key)
                 if not label:
                     continue
-                const = s.get(key + "_i")
-                charts.append([chart_type, slot, label, float(const) if const else None])
+                const = float(s[key + "_i"]) if s.get(key + "_i") else None
+                if const is None and zr:
+                    cand = (zr_charts(zr, s["title"], s.get("artist", "")).get((chart_type, slot)) or [None] * 4)[2 if region == "jp" else 3]
+                    if _label_ok(label, cand):
+                        const = cand
+                        ZR_FILLED["const"] += 1
+                charts.append([chart_type, slot, label, const])
         if not charts:
             continue
         song = {
@@ -245,7 +343,7 @@ def _bpm_range(bpm: str):
     return (round(min(nums)), round(max(nums))) if nums else None
 
 
-def load_database(data_dir: Path, translations, usa_hidden):
+def load_database(data_dir: Path, translations, usa_hidden, zr=None):
     """One merged list of songs for database.html.
 
     A song is merged across music-ex.json (Japan), music-ex-intl.json (International) and
@@ -302,9 +400,22 @@ def load_database(data_dir: Path, translations, usa_hidden):
                 cj = (j or {}).get(key + "_i")
                 ci = (i or {}).get(key + "_i")
                 src = j if lj else i
-                charts.append([ctype, slot, lj, float(cj) if cj else None, li, float(ci) if ci else None,
-                               src.get(key + "_designer", "") or "",
-                               _notes(src, key)])
+                cj = float(cj) if cj else None
+                ci = float(ci) if ci else None
+                designer = src.get(key + "_designer", "") or ""
+                notes = _notes(src, key)
+                if zr:
+                    z = zr_charts(zr, base["title"], base.get("artist", "")).get((ctype, slot))
+                    if z:
+                        if cj is None and lj and _label_ok(lj, z[2]):
+                            cj = z[2]; ZR_FILLED["const"] += 1
+                        if ci is None and li and _label_ok(li, z[3]):
+                            ci = z[3]; ZR_FILLED["const"] += 1
+                        if not designer and z[4]:
+                            designer = z[4]; ZR_FILLED["designer"] += 1
+                        if not notes and z[5]:
+                            notes = z[5]; ZR_FILLED["notes"] += 1
+                charts.append([ctype, slot, lj, cj, li, ci, designer, notes])
         u = None
         for rec in (j, i):
             if rec is not None and rec.get("lev_utage"):
@@ -374,11 +485,16 @@ def main():
 
     translations = load_translations(HERE / "translations.txt")
     usa_hidden = load_usa_hidden(HERE / "usa-hidden-songs.json")
+    zr = load_zetaraku(HERE / "zetaraku-extra.json")
     regions = {
-        "intl": load_region(data_dir / "music-ex-intl.json", "intl", translations),
-        "jp": load_region(data_dir / "music-ex.json", "jp", translations),
+        "intl": load_region(data_dir / "music-ex-intl.json", "intl", translations, zr),
+        "jp": load_region(data_dir / "music-ex.json", "jp", translations, zr),
     }
-    db_songs, genres = load_database(data_dir, translations, usa_hidden)
+    pair_filled = ZR_FILLED["const"]
+    db_songs, genres = load_database(data_dir, translations, usa_hidden, zr)
+    if zr:
+        print(f"zetaraku gap fill (database page): {ZR_FILLED['designer']} designers, {ZR_FILLED['notes']} note counts, "
+              f"{ZR_FILLED['const'] - pair_filled} constants; pair page: {pair_filled} constants")
     stale = sorted(t for t in usa_hidden if t not in {s["t"] for s in db_songs if s["p"] & 2})
     if stale:
         print(f"note: {len(stale)} titles in the USA hidden list are not on the International list, e.g. {stale[:3]}")
