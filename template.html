@@ -291,7 +291,7 @@ function sortMatches(list, mode, desc, seed) {
   const card = ({ s, A, B }) => {
     const sortSlots = (l) => l.slice().sort((x, y) => x[0] - y[0] || x[1] - y[1]);
     return `<article class="song">
-      <div class="top">${jacketHTML(s, DATA.atlas)}<div class="meta">${titleHTML(s)}<p class="artist">${esc(s.a)}</p><p class="sub">BPM ${esc(s.b)} &middot; ${esc(versionName(s.o))}</p></div></div>
+      <div class="top">${jacketHTML(s, DATA.atlas)}<div class="meta">${titleHTML(s)}<p class="artist">${esc(s.a)}</p><p class="sub">BPM ${esc(s.b)} &middot; ${esc(versionName(s.o))}</p>${s.ul ? `<div class="badges"><span class="badge">Unlockable</span></div>` : ""}</div></div>
       <div class="pairs">
         <div class="pcol"><span class="who">P1</span><span class="chips">${sortSlots(A).map(chip).join("")}</span></div>
         <div class="pcol"><span class="who">P2</span><span class="chips">${sortSlots(B).map(chip).join("")}</span></div>

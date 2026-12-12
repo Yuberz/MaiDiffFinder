@@ -54,11 +54,18 @@ Song data is layered, newest wins:
    neither source has caught up on (they appear on International and USA with their Japan levels), or in
    `remove_intl` to drop one. Delete a title once the sources list it. `build.py` prints what it added.
 
+**USA overrides.** The USA lists are International minus zetaraku's hidden list. A utage chart is also hidden when
+its base song is on that list (it uses the same music), which the list itself does not always say. If you know better,
+put exact titles in `hide_usa` or `show_usa` in `region-overrides.json`; `show_usa` wins over everything. `build.py`
+prints which utage charts it hid this way.
+
 **International dates.** Songs added this way have no International "date added" in otoge-db, which only matters
-for sorting (the database's default sort is Date added). Until a date is known they sort by their Japan date. A date
-comes from, in order: your override (`{"title": "...", "added": "2026-12-05"}` instead of a plain title, `updated` is
-optional), or the day `fetch_intl.py` first saw the song on the official list (`first_seen` in `intl-songs.json`,
-recorded automatically from the second fetch on). Once otoge-db has a real date it wins.
+for sorting (the database's default sort is Date added). Such a song is sorted by an estimate: International gets
+songs in Japan release order, so it counts as added no earlier than the dated songs released in Japan before it
+(the details panel says "sorted as about <date>"). A date replaces the estimate as soon as one is known: from your
+override (`{"title": "...", "added": "2026-12-05"}` instead of a plain title; `updated` is optional), from the day
+`fetch_intl.py` first saw the song on the official list (`first_seen` in `intl-songs.json`, recorded from the second
+fetch on), or from otoge-db itself, which always wins.
 
 `build.py` writes `index.html`, `database.html` and `jackets.webp` next to itself. The pages come from
 `template.html` and `template-database.html`; `shared.css` and `shared.js` are inlined into both, so edit those

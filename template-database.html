@@ -47,10 +47,6 @@
 .popmenu .flabel-row { margin-bottom: 8px; }
 
 /* cards */
-.badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.badge { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-.badge.hot { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.badge.warn { border-color: var(--d2); color: var(--d2); }
 .crow { display: grid; grid-template-columns: 38px 1fr; gap: 8px; align-items: start; }
 .crow .who { padding-top: 4px; }
 .chip.off { opacity: 0.32; }
@@ -361,8 +357,15 @@ function findSongs(songs, f, match) {
 }
 
 // Sort keys. Songs with no value for the key always go last, whichever way the list runs.
+// International "date added" for sorting: the real date, else the build's estimate (s.ei, from the Japan release order).
+// Ties break by Japan date, so songs added in the same batch keep their release order.
+const addedKey = (s, intl) => {
+  if (!intl) return s.d[0] || null;
+  const d = s.d[1] || s.ei;
+  return d ? d + s.d[0] / 1e9 : null;
+};
 const SORTS = {
-  added:    { label: "Date added",       desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => (f.ri ? m.s.d[1] || m.s.d[0] : m.s.d[0]) || null },
+  added:    { label: "Date added",       desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => addedKey(m.s, f.ri) },
   updated:  { label: "Date updated",     desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => (f.ri ? m.s.d[3] || m.s.d[2] : m.s.d[2]) || null },
   version:  { label: "Game version",     desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => (f.ri && m.s.oi != null ? m.s.oi : m.s.o) },
   title:    { label: "Title",            desc: false, dir: ["Z to A", "A to Z"],               key: (m) => m.s.t, text: true },
@@ -544,7 +547,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
       return list.length ? `<div class="crow"><span class="who">${name}</span><span class="chips">${list.map((c) => chip(c, f.chartFilter && !hit.has(c))).join("")}</span></div>` : "";
     }).join("");
     const badges = [
-      (f.ri ? s.vii : s.vi) >= f.newFrom ? badge("NEW", "hot") : "", s.f & F_KEY[f.ri] ? badge("Key") : "", s.f & F_BUDDY ? badge("Buddy") : "", s.f & F_LONG ? badge("Long") : "",
+      (f.ri ? s.vii : s.vi) >= f.newFrom ? badge("NEW", "hot") : "", s.f & F_KEY[f.ri] ? badge("Unlockable") : "", s.f & F_BUDDY ? badge("Buddy") : "", s.f & F_LONG ? badge("Long") : "",
       s.u && s.u[0] ? badge(`Utage ${esc(s.u[0])}`) : "",
       s.lp === 1 ? badge("Japan only") : s.lp === 2 ? badge("Intl only") : "",
       f.region === "intl" && !(s.p & 4) ? badge("Not in USA") : "",
@@ -571,7 +574,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
       ["Genre", esc(DATA.genres[s.g])],
       ...(s.oi != null ? [["Version (Japan)", esc(versionName(s.o))], ["Version (International)", esc(versionName(s.oi))]] : [["Version", esc(versionName(s.o))]]),
       ["BPM", esc(s.b || "?")],
-      ["Added (Japan)", fmtDate(s.d[0]) || "&ndash;"], ["Added (International)", fmtDate(s.d[1]) || "not recorded"],
+      ["Added (Japan)", fmtDate(s.d[0]) || "&ndash;"], ["Added (International)", s.d[1] ? fmtDate(s.d[1]) : s.ei ? `not recorded (sorted as about ${fmtDate(s.ei)})` : "not recorded"],
       s.d[2] || s.d[3] ? ["Updated (Japan)", fmtDate(s.d[2]) || "&ndash;"] : null,
       s.d[2] || s.d[3] ? ["Updated (International)", fmtDate(s.d[3]) || "&ndash;"] : null,
       s.d[4] ? ["Release", fmtDate(s.d[4])] : null,

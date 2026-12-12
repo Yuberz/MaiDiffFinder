@@ -156,6 +156,10 @@ button, select, input { font: inherit; color: inherit; }
 .meta h3 { font-size: 16px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
 .meta .artist { margin: 2px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .meta .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.badge { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.badge.hot { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.badge.warn { border-color: var(--d2); color: var(--d2); }
 .who { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .chip {

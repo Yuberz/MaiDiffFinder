@@ -222,6 +222,28 @@ def load_intl_scrape(path: Path):
         return set(), "", {}
 
 
+_UTAGE_TAG = re.compile(r"^\[[^\]]{1,3}\]")
+
+
+def usa_hidden_title(title: str, is_utage: bool, hidden, show=frozenset()) -> bool:
+    """Whether a song is missing from the USA version. A utage chart uses the same music as its base song, so it is
+    hidden too when the base song ('[音]Title' -> 'Title') is hidden, even if the list does not name the chart itself."""
+    if title in show:
+        return False
+    return title in hidden or (is_utage and _UTAGE_TAG.sub("", title, count=1) in hidden)
+
+
+def load_usa_overrides(path: Path):
+    """region-overrides.json: {"hide_usa": [exact titles], "show_usa": [exact titles]}, both optional."""
+    if not path.exists():
+        return set(), set()
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return set(d.get("hide_usa", [])), set(d.get("show_usa", []))
+    except Exception as e:
+        sys.exit(f"Could not read {path.name}: {e}")
+
+
 def _iso_date(v, what: str) -> int:
     """'2026-12-01' -> 20261201 (0 when empty)."""
     if not v:
@@ -308,6 +330,24 @@ def explain_title(query, jp_records, intl_records, zr, scraped_keys, scraped_dat
         say("  RESULT database page: not present at all (otoge-db has no record of it, so there is no chart data to show)")
     for r, songs in regions.items():
         say(f"  RESULT pair finder {r}: {'present' if any(_zr_key(s['t']) == key for s in songs) else 'absent'}")
+
+
+def estimate_intl_added(db_songs) -> int:
+    """For International songs with no International date, adds "ei": an estimate used only for sorting.
+    International gets songs in roughly Japan release order, so a song with no date came after the dated songs
+    released in Japan before it: take the latest International date among the 3 nearest of those (never earlier than
+    the song's own Japan date). Returns how many songs got an estimate. Real dates always win in the page."""
+    import bisect
+    dated = sorted((s["d"][0], s["d"][1]) for s in db_songs if s["p"] & 6 and s["d"][0] and s["d"][1])
+    jp_dates = [j for j, _ in dated]
+    n = 0
+    for s in db_songs:
+        if s["p"] & 6 and s["d"][0] and not s["d"][1]:
+            j = s["d"][0]
+            near = dated[max(0, bisect.bisect_right(jp_dates, j) - 3):bisect.bisect_right(jp_dates, j)]
+            s["ei"] = max([x for _, x in near] + [j])
+            n += 1
+    return n
 
 
 def run_intl_scraper(skip: bool = False) -> None:
@@ -478,6 +518,9 @@ def load_region(path: Path, region: str, translations, zr=None, extra=(), remove
             "i": s["image_url"],
             "ch": charts,
         }
+        # needs an unlock key in this region (the database page's "Unlockable" flag)
+        if s.get("key" if region == "jp" else "key_intl") == "○":
+            song["ul"] = 1
         bpm = _bpm_range(song["b"])         # numeric BPM range for the page's BPM sort
         if bpm:
             song["bl"], song["bh"] = bpm
@@ -525,7 +568,7 @@ def _bpm_range(bpm: str):
     return (round(min(nums)), round(max(nums))) if nums else None
 
 
-def load_database(data_dir: Path, translations, usa_hidden, zr=None, add_intl=frozenset(), remove_intl=frozenset(), intl_dates=None):
+def load_database(data_dir: Path, translations, usa_hidden, zr=None, add_intl=frozenset(), remove_intl=frozenset(), intl_dates=None, usa_show=frozenset()):
     """One merged list of songs for database.html.
 
     A song is merged across music-ex.json (Japan), music-ex-intl.json (International) and
@@ -637,7 +680,7 @@ def load_database(data_dir: Path, translations, usa_hidden, zr=None, add_intl=fr
             "t": base["title"], "a": base.get("artist", ""), "b": base.get("bpm", ""),
             "o": int(base.get("version", 0) or 0), "i": base["image_url"], "g": genre_ids[catcode],
             # presence bits: 1 Japan, 2 International, 4 USA (International minus the titles hidden in the USA)
-            "p": (1 if j else 0) | (2 if i else 0) | (4 if i and base["title"] not in usa_hidden else 0), "f": flags, "c": charts,
+            "p": (1 if j else 0) | (2 if i else 0) | (4 if i and not usa_hidden_title(base["title"], bool(u), usa_hidden, usa_show) else 0), "f": flags, "c": charts,
             "d": [_date(da_src.get("date_added")), _date(di_src.get("date_intl_added")),
                   _date(da_src.get("date_updated")), _date(di_src.get("date_intl_updated")), _date(base.get("release"))],
         }
@@ -686,6 +729,8 @@ def main():
     say("reading translations.txt ...")
     translations = load_translations(HERE / "translations.txt")
     usa_hidden = load_usa_hidden(HERE / "usa-hidden-songs.json")
+    usa_hide, usa_show = load_usa_overrides(HERE / "region-overrides.json")
+    usa_hidden = usa_hidden | usa_hide
     zr = load_zetaraku(HERE / "zetaraku-extra.json")
     # International availability: otoge-db's list, plus what zetaraku lists, plus region-overrides.json
     ov_add, ov_remove, ov_dates = load_overrides(HERE / "region-overrides.json")
@@ -741,7 +786,7 @@ def main():
     }
     pair_filled = ZR_FILLED["const"]
     say("building the database's song list (merging Japan, International and removed songs) ...")
-    db_songs, genres = load_database(data_dir, translations, usa_hidden, zr, add_intl - ov_remove, ov_remove, intl_dates)
+    db_songs, genres = load_database(data_dir, translations, usa_hidden, zr, add_intl - ov_remove, ov_remove, intl_dates, usa_show)
     if zr:
         say(f"zetaraku gap fill (database page): {ZR_FILLED['designer']} designers, {ZR_FILLED['notes']} note counts, "
               f"{ZR_FILLED['const'] - pair_filled} constants; pair page: {pair_filled} constants")
@@ -749,6 +794,17 @@ def main():
         scraped_data = json.loads((HERE / "intl-songs.json").read_text(encoding="utf-8"))["songs"] if scraped else {}
         explain_title(why, jp_records, intl_records, zr, scraped, scraped_data, ov_add, ov_remove, db_songs, regions)
         return
+    n_est = estimate_intl_added(db_songs)
+    if n_est:
+        say(f"{n_est} International songs have no International date in otoge-db; they are sorted by an estimate "
+            f"(after the songs released in Japan before them)")
+    derived = sorted(s["t"] for s in db_songs if s.get("u") and s["p"] & 2 and not s["p"] & 4 and s["t"] not in usa_hidden)
+    if derived:
+        say(f"USA: {len(derived)} utage charts hidden because their base song is hidden: {', '.join(derived[:6])}"
+            f"{' ...' if len(derived) > 6 else ''}")
+    known = {s["t"] for s in db_songs}
+    for t in sorted((usa_hide | usa_show) - known):
+        say(f"warning: region-overrides.json names '{t}' for the USA lists, but no song has that exact title")
     stale = sorted(t for t in usa_hidden if t not in {s["t"] for s in db_songs if s["p"] & 2})
     if stale:
         say(f"note: {len(stale)} titles in the USA hidden list are not on the International list, e.g. {stale[:3]}")
@@ -792,7 +848,7 @@ def main():
     # The pair page builds its USA list from the International one in the browser (International minus these titles).
     built = build_info(src, scraped_on)
     say(f"build stamp shown in the page footers: {built}")
-    pair_payload = {**versions, "atlas": atlas, "regions": regions, "usaHidden": sorted(usa_hidden), "built": built}
+    pair_payload = {**versions, "atlas": atlas, "regions": regions, "usaHidden": sorted(usa_hidden - usa_show), "built": built}
     db_payload = {**versions, "atlas": atlas, "genres": genres, "songs": db_songs, "built": built}
 
     dist = HERE                        # write straight into the repo root, overwriting
