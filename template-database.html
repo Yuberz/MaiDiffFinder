@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>maimai Database</title>
+<title><!--<db>-->maimai Database<!--</db>--><!--<rnd>-->maimai Random Draw<!--</rnd>--></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Noto+Sans+JP:wght@400;500;700&display=swap">
@@ -28,7 +28,7 @@
 .field.sm { width: 104px; }
 .pair { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pair .to { color: var(--muted); font-size: 13px; }
-.mini { background: none; border: 0; padding: 4px 2px; color: var(--accent); cursor: pointer; font-size: 12.5px; text-decoration: underline; min-height: 28px; }
+.mini { background: none; border: 0; padding: 4px 2px; color: var(--accent-text); cursor: pointer; font-size: 12.5px; text-decoration: underline; min-height: 28px; }
 .flabel-row { display: flex; align-items: baseline; gap: 12px; }
 .fgroup.wide { flex: 1 1 100%; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
@@ -63,7 +63,7 @@
 .info dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 10px; font-size: 13px; }
 .info dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; padding-top: 2px; }
 .info dd { margin: 0; overflow-wrap: anywhere; }
-.info a { color: var(--accent); }
+.info a { color: var(--accent-text); }
 .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .ctable { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; width: 100%; }
 .ctable th, .ctable td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--line); }
@@ -74,12 +74,57 @@
 @media (min-width: 721px) {
   .fsec > summary { cursor: default; pointer-events: none; }
 }
+/*<rnd>*/
+/* Random draw: the filters stay behind the Filters button at every width (the database only does that on a phone). */
+@media (min-width: 721px) {
+  .rnd .fbtn {
+    display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 16px; cursor: pointer; width: 100%;
+  }
+  .rnd .fbtn small { font-weight: 500; color: var(--accent-text); font-size: 14px; }
+  .rnd .fbtn::after { content: ""; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); margin-top: -4px; }
+  .rnd .fbtn[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 4px; }
+  .rnd .panel { display: none; margin-top: 10px; }
+  .rnd .panel.open { display: flex; }
+  .rnd .fsec > summary { min-height: 44px; cursor: pointer; pointer-events: auto; }
+  .rnd .fsec > summary::after { content: ""; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; }
+  .rnd .fsec[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  .rnd .actions .apply { display: block; }
+}
+@media (max-width: 720px) { .rnd .panel.open { margin-top: 10px; } }
+.rnd .bar { margin-top: 16px; }
+/* The draw controls: a small pill that follows the bottom of the screen, so a new draw never needs a scroll back up. */
+.drawbar {
+  position: sticky; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 30; margin: 20px auto 0; width: fit-content; max-width: 100%;
+  display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+.stepper { display: flex; align-items: center; }
+.stepper button {
+  width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer;
+}
+.stepper button:hover { background: var(--surface-2); }
+.stepper input {
+  width: 46px; height: 40px; text-align: center; font: inherit; font-weight: 700; font-size: 18px; border: 0; background: none; color: var(--ink);
+  appearance: textfield; -moz-appearance: textfield; padding: 0;
+}
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.drawbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 17px; cursor: pointer; white-space: nowrap;
+}
+.drawbtn:disabled { opacity: 0.45; cursor: not-allowed; }
+.drawbtn svg { width: 22px; height: 22px; }
+.song.fresh { animation: pop 0.25s ease-out both; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .song.fresh { animation: none; } }
+/*</rnd>*/
 @media (max-width: 720px) {
   .fbtn {
     display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; border-radius: 12px;
     border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 16px; cursor: pointer; width: 100%;
   }
-  .fbtn small { font-weight: 500; color: var(--accent); font-size: 14px; }
+  .fbtn small { font-weight: 500; color: var(--accent-text); font-size: 14px; }
   .fbtn::after { content: ""; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); margin-top: -4px; }
   .fbtn[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 4px; }
   .panel { display: none; }
@@ -99,16 +144,24 @@
   .pair { flex-wrap: nowrap; }
 }
 </style>
+<script>
+/*__ACCENT_JS__*/
+</script>
 </head>
-<body>
+<!--<db>--><body><!--</db>--><!--<rnd>--><body class="rnd"><!--</rnd>-->
 <div class="wrap">
   <nav class="nav" aria-label="Pages">
-    <a href="index.html">Pair finder</a>
-    <a href="database.html" aria-current="page">Database</a>
+    <a href="index.html" aria-label="Pair finder">Pair<span class="xl">&nbsp;finder</span></a>
+    <!--<db>--><a href="database.html" aria-current="page">Database</a>
+    <a href="random.html" aria-label="Random draw">Random<span class="xl">&nbsp;draw</span></a><!--</db>-->
+    <!--<rnd>--><a href="database.html">Database</a>
+    <a href="random.html" aria-current="page" aria-label="Random draw">Random<span class="xl">&nbsp;draw</span></a><!--</rnd>-->
   </nav>
   <header class="head">
-    <h1>maimai Database</h1>
-    <p>Browse every maimai chart from Otoge DB. Filter by level or constant, version, genre, BPM, note counts, charter, dates and more, and search by title in romaji, kana, kanji or English.</p>
+    <!--<db>--><h1>maimai Database</h1>
+    <p>Browse every maimai chart from Otoge DB. Filter by level or constant, version, genre, BPM, note counts, charter, dates and more, and search by title in romaji, kana, kanji or English.</p><!--</db>-->
+    <!--<rnd>--><h1>maimai Random Draw</h1>
+    <p>Draw random songs from the ones that match your filters. Open Filters to narrow the pool, then press Draw.</p><!--</rnd>-->
   </header>
 
   <button class="fbtn" id="fbtn" type="button" aria-expanded="false" aria-controls="panel"><span>Filters <small id="fcount"></small></span></button>
@@ -259,6 +312,27 @@
     </div>
   </section>
 
+  <!--<rnd>-->
+  <section aria-live="polite" id="results">
+    <div class="bar"><p class="count" id="count"></p></div>
+  </section>
+
+  <section>
+    <div class="grid" id="grid"></div>
+    <div id="empty" class="empty" hidden></div>
+  </section>
+
+  <div class="drawbar" id="drawbar" role="group" aria-label="Draw songs">
+    <div class="stepper">
+      <button type="button" id="nDec" aria-label="Draw fewer songs">&minus;</button>
+      <input id="nDraw" type="number" inputmode="numeric" min="1" max="50" aria-label="How many songs to draw">
+      <button type="button" id="nInc" aria-label="Draw more songs">+</button>
+    </div>
+    <button type="button" class="drawbtn" id="draw"></button>
+  </div>
+  <!--</rnd>-->
+
+  <!--<db>-->
   <section aria-live="polite" id="results">
     <div class="bar">
       <p class="count" id="count"></p>
@@ -277,6 +351,7 @@
     <div style="display:flex;justify-content:center;margin-top:16px"><button class="more" id="more" type="button" hidden>Show more</button></div>
     <div id="empty" class="empty" hidden></div>
   </section>
+  <!--</db>-->
 
   <p class="foot" id="foot"></p>
 </div>
@@ -381,7 +456,9 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
 //#endregion
 
 (function () {
-  const PAGE = 60;
+  const PAGE = 60, MAX_DRAW = 50;
+  // How many songs to draw: a whole number from 1 to MAX_DRAW; anything that is not a number keeps the old value.
+  const clampDraws = (v, fallback) => { const n = Math.round(Number(v)); return v === "" || !Number.isFinite(n) ? fallback : Math.min(MAX_DRAW, Math.max(1, n)); };
   const versionName = versionNamer(DATA);
   const songs = DATA.songs;
   // The game version a song was added in can differ between Japan and International: vi is Japan's, vii International's.
@@ -416,11 +493,11 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     std: true, dx: true, utage: true, slots: [true, true, true, true, true],
     vOff: [], gOff: [], utag: "", key: "any", isnew: "any", buddy: "any", long: "any",
     bpmLo: "", bpmHi: "", nkind: 0, nLo: "", nHi: "", designer: "", dkind: "added", dFrom: "", dTo: "",
-    sort: "added", desc: true, q: "",
+    sort: "added", desc: true, q: "", draws: 4,
   });
   let seed = Math.floor(Math.random() * 4294967296);   // for the Random sort; Shuffle picks a new one
   const state = defaults();
-  const KEY = "maimai-database-v1";
+  const KEY = /*<db>*/"maimai-database-v1"/*</db>*//*<rnd>*/"maimai-random-v1"/*</rnd>*/;
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && typeof saved === "object") Object.assign(state, saved, { q: "" });
@@ -439,6 +516,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   if (!Array.isArray(state.vOff)) state.vOff = []; if (!Array.isArray(state.gOff)) state.gOff = [];
   if (state.utag && !utageTags[state.utag]) state.utag = "";
   if (!NOTE_KINDS[state.nkind]) state.nkind = 0;
+  state.draws = clampDraws(state.draws, D.draws);
 
   // ---- build the static controls ----
   const levelOpts = levels.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
@@ -456,7 +534,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   document.querySelectorAll("select.tri").forEach((el) => { el.innerHTML = `<option value="any">Any</option><option value="yes">Yes</option><option value="no">No</option>`; });
   $("nkind").innerHTML = NOTE_KINDS.map((n, i) => `<option value="${i}">${n}</option>`).join("");
   $("designers").innerHTML = designers.map((d) => `<option value="${esc(d)}"></option>`).join("");
-  $("sort").innerHTML = Object.entries(SORTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
+  /*<db>*/$("sort").innerHTML = Object.entries(SORTS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");/*</db>*/
 
   const active = () => (state.span === "single" ? { lo: state[state.mode === "const" ? "cv" : "lv"].lo, hi: state[state.mode === "const" ? "cv" : "lv"].lo } : state[state.mode === "const" ? "cv" : "lv"]);
   const num = (v) => { if (v === "" || v == null) return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
@@ -525,8 +603,9 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     $("bpmLo").value = state.bpmLo; $("bpmHi").value = state.bpmHi;
     $("nkind").value = state.nkind; $("nLo").value = state.nLo; $("nHi").value = state.nHi;
     $("designer").value = state.designer; $("dkind").value = state.dkind; $("dFrom").value = state.dFrom; $("dTo").value = state.dTo;
-    $("sort").value = state.sort;
-    paintSortButton($("dir"), SORTS[state.sort], state.desc);
+    /*<db>*/$("sort").value = state.sort;
+    paintSortButton($("dir"), SORTS[state.sort], state.desc);/*</db>*/
+    /*<rnd>*/$("nDraw").value = state.draws;/*</rnd>*/
   }
 
   // ---- cards ----
@@ -592,7 +671,12 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     current = sortSongs(all, filters, state.sort, state.desc);
     current.forEach((m, i) => { m.i = i; });
   }
-  function render(append) {
+  function paintFoot(f) {
+    const bit = f.bit, regionName = REGIONS[f.region].name;
+    const regionTotal = songs.filter((s) => s.p & bit).length;
+    $("foot").innerHTML = `${regionTotal} songs in the ${regionName} data (removed songs included). ${f.region === "usa" ? "USA is the International list without the songs the USA release does not have (list kept by <a href=\"https://github.com/zetaraku/arcade-songs-fetch\" target=\"_blank\" rel=\"noopener\">zetaraku</a>), with International levels. " : ""}Levels and constants shown are the ${f.region === "usa" ? "International" : regionName} ones; the Details panel lists both regions. Tap or hover a Japanese title for its romaji and English. The English titles are unofficial translations. Song data from <a href="https://github.com/zvuc/otoge-db" target="_blank" rel="noopener">Otoge DB</a>, chart constants are community estimates. Jackets belong to SEGA.${DATA.built ? ` Built ${esc(DATA.built)}.` : ""}`;
+  }
+  /*<db>*/function render(append) {
     if (!append) run();
     const f = filters;
     const bit = f.bit, regionName = REGIONS[f.region].name;
@@ -610,9 +694,49 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     const n = activeFilters();
     $("fcount").textContent = n ? `· ${n} active` : "";
     $("apply").textContent = `Show ${current.length} ${current.length === 1 ? "song" : "songs"}`;
-    const regionTotal = songs.filter((s) => s.p & bit).length;
-    $("foot").innerHTML = `${regionTotal} songs in the ${regionName} data (removed songs included). ${f.region === "usa" ? "USA is the International list without the songs the USA release does not have (list kept by <a href=\"https://github.com/zetaraku/arcade-songs-fetch\" target=\"_blank\" rel=\"noopener\">zetaraku</a>), with International levels. " : ""}Levels and constants shown are the ${f.region === "usa" ? "International" : regionName} ones; the Details panel lists both regions. Tap or hover a Japanese title for its romaji and English. The English titles are unofficial translations. Song data from <a href="https://github.com/zvuc/otoge-db" target="_blank" rel="noopener">Otoge DB</a>, chart constants are community estimates. Jackets belong to SEGA.${DATA.built ? ` Built ${esc(DATA.built)}.` : ""}`;
+    paintFoot(f);
+  }/*</db>*/
+  /*<rnd>*/
+  // ---- random draw ----
+  let drawn = [], drawnF = null, drawnFresh = false;
+  const randInt = (n) => Math.floor((crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296) * n);
+  const songWord = (n) => (n === 1 ? "song" : "songs");
+  function paintDrawn() {
+    const empty = $("empty");
+    $("grid").innerHTML = drawn.map((m) => card(m, drawnF).replace('class="song"', drawnFresh ? 'class="song fresh"' : 'class="song"')).join("");
+    if (!current.length) { empty.hidden = false; empty.innerHTML = "<strong>No songs match</strong>Open Filters and loosen something."; }
+    else if (!drawn.length) { empty.hidden = false; empty.innerHTML = `<strong>Ready to draw</strong>Pick how many songs, then press ${esc(DRAW_LABEL)}. Open Filters to narrow the pool first.`; }
+    else empty.hidden = true;
   }
+  const DRAW_LABEL = "Draw";
+  function draw() {
+    if (!filters) run();
+    const pool = current.slice(), n = Math.min(state.draws, pool.length);
+    for (let i = 0; i < n; i++) { const j = i + randInt(pool.length - i); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    drawn = pool.slice(0, n); drawn.forEach((m, i) => { m.i = i; });
+    drawnF = filters; drawnFresh = true;
+    paintDrawn(); paintCount();
+    const g = $("results").getBoundingClientRect();
+    if (g.top < 0 || g.top > window.innerHeight * 0.6) $("results").scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function paintCount() {
+    const f = filters;
+    $("count").innerHTML = `<b>${current.length}</b> ${songWord(current.length)} match` +
+      (drawn.length ? ` <span style="color:var(--muted);font-weight:400;font-size:14px">&middot; drew ${drawn.length}${drawn.length < state.draws ? ", all of them" : ""}</span>` : "");
+  }
+  function render() {
+    run();
+    const f = filters;
+    paintCount();
+    if (!drawn.length) paintDrawn();
+    const n = activeFilters();
+    $("fcount").textContent = n ? `· ${n} active` : "";
+    $("apply").textContent = `Done, ${current.length} ${songWord(current.length)} match`;
+    $("draw").disabled = !current.length;
+    $("draw").innerHTML = `${ICONS.dice}<span>${DRAW_LABEL}</span>`;
+    paintFoot(f);
+  }
+  /*</rnd>*/
   const update = () => { shown = PAGE; save(); syncControls(); render(); };
 
   // ---- events ----
@@ -659,6 +783,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   }
   $("nkind").addEventListener("change", (e) => { state.nkind = +e.target.value; update(); });
   $("dkind").addEventListener("change", (e) => { state.dkind = e.target.value; update(); });
+  /*<db>*/
   $("sort").addEventListener("change", (e) => {
     state.sort = e.target.value; state.desc = !!SORTS[state.sort].desc;
     seed = Math.floor(Math.random() * 4294967296); update();
@@ -670,15 +795,28 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   });
   $("q").addEventListener("input", (e) => { state.q = e.target.value; shown = PAGE; render(); });
   $("more").addEventListener("click", () => { shown += PAGE; render(true); });
+  /*</db>*/
+  /*<rnd>*/
+  $("draw").addEventListener("click", draw);
+  const setDraws = (v) => {
+    const n = clampDraws(v, state.draws);
+    state.draws = n; $("nDraw").value = n; save(); if (drawn.length) paintCount();
+  };
+  $("nDraw").addEventListener("change", (e) => setDraws(e.target.value));
+  $("nDec").addEventListener("click", () => setDraws(state.draws - 1));
+  $("nInc").addEventListener("click", () => setDraws(state.draws + 1));
+  $("nDraw").addEventListener("keydown", (e) => { if (e.key === "Enter") { setDraws(e.target.value); draw(); } });
+  /*</rnd>*/
   $("reset").addEventListener("click", () => {
-    const keep = { sort: state.sort, desc: state.desc, region: state.region, q: state.q };
+    const keep = { sort: state.sort, desc: state.desc, region: state.region, q: state.q, draws: state.draws };
     Object.assign(state, defaults(), keep); update();
   });
   document.addEventListener("toggle", (e) => {
     const d = e.target;
     if (!d.classList || !d.classList.contains("info") || !d.open) return;
     const body = d.querySelector(".infobody");
-    if (!body.firstChild && current[+d.dataset.i]) body.innerHTML = infoHTML(current[+d.dataset.i].s);
+    const shownList = /*<db>*/current/*</db>*//*<rnd>*/drawn/*</rnd>*/;
+    if (!body.firstChild && shownList[+d.dataset.i]) body.innerHTML = infoHTML(shownList[+d.dataset.i].s);
   }, true);
 
   // Game version popout: opens under its button, closes on an outside click or Escape.
@@ -690,19 +828,22 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
 
   // On a phone the filters sit behind a button, and every section but the first two starts folded.
   const panel = $("panel"), secs = [...document.querySelectorAll(".fsec")];
+  // The database folds its filters away only on a phone; the random draw page always does.
+  const COMPACT = () => /*<db>*/MOBILE.matches/*</db>*//*<rnd>*/true/*</rnd>*/;
   const fit = () => {
-    secs.forEach((d, i) => { d.open = !MOBILE.matches || i < 2; });
-    if (!MOBILE.matches) { panel.classList.remove("open"); $("fbtn").setAttribute("aria-expanded", "false"); }
+    secs.forEach((d, i) => { d.open = !COMPACT() || i < 2; });
+    if (!COMPACT()) { panel.classList.remove("open"); $("fbtn").setAttribute("aria-expanded", "false"); }
   };
-  secs.forEach((d) => d.querySelector("summary").addEventListener("click", (e) => { if (!MOBILE.matches) e.preventDefault(); }));
+  secs.forEach((d) => d.querySelector("summary").addEventListener("click", (e) => { if (!COMPACT()) e.preventDefault(); }));
   fit();
   MOBILE.addEventListener && MOBILE.addEventListener("change", fit);
   const togglePanel = (open) => { panel.classList.toggle("open", open); $("fbtn").setAttribute("aria-expanded", String(open)); };
   $("fbtn").addEventListener("click", () => togglePanel(!panel.classList.contains("open")));
-  $("apply").addEventListener("click", () => { togglePanel(false); $("results").scrollIntoView({ block: "start" }); });
+  $("apply").addEventListener("click", () => { togglePanel(false); /*<db>*/$("results").scrollIntoView({ block: "start" });/*</db>*/ });
 
   initPopovers();
-  initBackToTop();
+  initSettings();
+  /*<db>*/initBackToTop();/*</db>*/
   syncControls();
   render();
 })();

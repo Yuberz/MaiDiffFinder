@@ -711,6 +711,16 @@ def load_database(data_dir: Path, translations, usa_hidden, zr=None, add_intl=fr
     return songs, genre_names
 
 
+def pick_mode(template: str, mode: str) -> str:
+    """template-database.html builds two pages (database.html and random.html) from one source. Blocks wrapped in
+    <!--<db>-->...<!--</db>--> or /*<db>*/.../*</db>*/ (and <rnd> likewise) belong to one page only: the other page's
+    blocks are cut out and the markers of this page's blocks are removed."""
+    other = "rnd" if mode == "db" else "db"
+    opened, closed = r"(?:<!--|/\*)", r"(?:-->|\*/)"
+    template = re.sub(f"{opened}<{other}>{closed}.*?{opened}</{other}>{closed}", "", template, flags=re.S)
+    return re.sub(f"{opened}</?{mode}>{closed}", "", template)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     flags = {a for a in sys.argv[1:] if a.startswith("--")}
@@ -854,22 +864,26 @@ def main():
     dist = HERE                        # write straight into the repo root, overwriting
     say("jackets: encoding jackets.webp (best-quality setting, can take 10-30 s) ...")
     sheet.save(dist / "jackets.webp", "WEBP", quality=WEBP_QUALITY, method=6)
-    say("writing index.html and database.html ...")
+    say("writing index.html, database.html and random.html ...")
 
     shared_css = (HERE / "shared.css").read_text(encoding="utf-8")
     shared_js = (HERE / "shared.js").read_text(encoding="utf-8")
-    for template_name, out_name, payload in (("template.html", "index.html", pair_payload),
-                                             ("template-database.html", "database.html", db_payload)):
+    accent_js = (HERE / "accent.js").read_text(encoding="utf-8")
+    for template_name, out_name, payload, mode in (("template.html", "index.html", pair_payload, None),
+                                                    ("template-database.html", "database.html", db_payload, "db"),
+                                                    ("template-database.html", "random.html", db_payload, "rnd")):
         template = (HERE / template_name).read_text(encoding="utf-8")
+        if mode:
+            template = pick_mode(template, mode)
         blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         blob = blob.replace("</", "<\\/")    # keep the JSON safe inside a <script> tag
-        page = template.replace("/*__SHARED_CSS__*/", shared_css).replace("/*__SHARED_JS__*/", shared_js)
+        page = template.replace("/*__SHARED_CSS__*/", shared_css).replace("/*__SHARED_JS__*/", shared_js).replace("/*__ACCENT_JS__*/", accent_js)
         (dist / out_name).write_text(page.replace("/*__DATA__*/null", blob), encoding="utf-8")
 
     say(f"pair finder: intl songs {len(regions['intl'])}, jp songs {len(regions['jp'])}")
     say(f"database: {len(db_songs)} songs, {sum(len(s['c']) for s in db_songs)} charts")
     say(f"jackets: {len(names)} in a {cols}x{rows} sheet")
-    for f in ("index.html", "database.html", "jackets.webp"):
+    for f in ("index.html", "database.html", "random.html", "jackets.webp"):
         say(f"{f}: {(dist / f).stat().st_size / 1024:.0f} KB")
     say("done")
 

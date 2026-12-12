@@ -39,12 +39,16 @@
   .opts > summary small { font-weight: 400; color: var(--muted); margin-left: 8px; font-size: 13px; }
 }
 </style>
+<script>
+/*__ACCENT_JS__*/
+</script>
 </head>
 <body>
 <div class="wrap">
   <nav class="nav" aria-label="Pages">
-    <a href="index.html" aria-current="page">Pair finder</a>
+    <a href="index.html" aria-current="page" aria-label="Pair finder">Pair<span class="xl">&nbsp;finder</span></a>
     <a href="database.html">Database</a>
+    <a href="random.html" aria-label="Random draw">Random<span class="xl">&nbsp;draw</span></a>
   </nav>
   <header class="head">
     <h1>maimai Pair Finder</h1>
@@ -376,6 +380,7 @@ function sortMatches(list, mode, desc, seed) {
   MOBILE.addEventListener && MOBILE.addEventListener("change", fitOpts);
 
   initPopovers();
+  initSettings();
   initBackToTop();
   syncControls();
   render();

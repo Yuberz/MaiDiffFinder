@@ -174,6 +174,50 @@ function initPopovers() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTitles(null); });
 }
 
+// The settings pop-out at the top right of the page: for now just the accent colour. The colour logic lives in
+// accent.js (loaded in the <head>); this builds the panel and talks to window.MaimaiAccent.
+function initSettings() {
+  const A = window.MaimaiAccent, host = document.querySelector(".nav");
+  if (!A || !host) return;
+  const wrap = document.createElement("div");
+  wrap.className = "settings";
+  const swatches = A.PRESETS.map((p) =>
+    `<button type="button" class="swatch" data-hex="${p.hex || ""}" aria-label="${p.name}${p.hex ? "" : " (default)"}" aria-pressed="false" title="${p.name}" style="background:${p.hex || "#0b8b8b"}"></button>`).join("");
+  wrap.innerHTML = `
+    <button type="button" class="sbtn" aria-expanded="false" aria-controls="spanel" aria-label="Settings">${SVG('<path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-0"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="18" r="2.2"/>')}<span class="stext">Settings</span>${SVG('<path d="M6 9l6 6 6-6"/>').replace('width="20" height="20"', 'width="16" height="16" class="chev"')}</button>
+    <div class="spanel" id="spanel" role="dialog" aria-label="Settings" hidden>
+      <h2>Settings</h2>
+      <div>
+        <span class="slabel" id="accLbl">Accent color</span>
+        <div class="swatches" role="group" aria-labelledby="accLbl">${swatches}</div>
+        <div class="scustom">
+          <input type="color" id="accCustom" aria-label="Pick any color" value="#0b8b8b">
+          <label for="accCustom">Any color</label>
+          <button type="button" class="mini" id="accReset">Reset</button>
+        </div>
+      </div>
+    </div>`;
+  host.appendChild(wrap);
+
+  const btn = wrap.querySelector(".sbtn"), panel = wrap.querySelector(".spanel"), custom = wrap.querySelector("#accCustom");
+  const paint = () => {
+    const cur = A.get();
+    wrap.querySelectorAll(".swatch").forEach((s) => s.setAttribute("aria-pressed", String((s.dataset.hex || null) === cur)));
+    custom.classList.toggle("on", !!cur && !A.PRESETS.some((p) => p.hex === cur));
+    if (cur) custom.value = cur;
+  };
+  const setOpen = (open) => {
+    panel.hidden = !open; wrap.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open));
+  };
+  btn.addEventListener("click", () => setOpen(panel.hidden));
+  document.addEventListener("click", (e) => { if (!panel.hidden && !wrap.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { setOpen(false); btn.focus(); } });
+  wrap.querySelectorAll(".swatch").forEach((s) => s.addEventListener("click", () => { A.set(s.dataset.hex || null); paint(); }));
+  custom.addEventListener("input", () => { A.set(custom.value); paint(); });
+  wrap.querySelector("#accReset").addEventListener("click", () => { A.set(null); paint(); });
+  paint();
+}
+
 // Floating "back to top" button for long result lists on a phone.
 function initBackToTop() {
   const b = document.createElement("button");
@@ -190,6 +234,7 @@ const SVG = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" 
 const ICONS = {
   down: SVG('<path d="M12 5v14M6 13l6 6 6-6"/>'),
   up: SVG('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+  dice: SVG('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/>'),
   shuffle: SVG('<path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 3.6c1.1 1.7 2.3 2.7 4.3 2.7H21M3 17h3.5c2 0 3.2-1 4.3-2.7M13.2 8.7c1.1-1.7 2.3-2.7 4.3-2.7H21M18 3l3 3-3 3M18 15l3 3-3 3"/>'),
 };
 // spec: the SORTS entry. desc: current direction.

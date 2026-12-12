@@ -8,6 +8,7 @@
   --line: #d3dbe6;
   --accent: #0b8b8b;
   --accent-ink: #ffffff;
+  --accent-text: #0b8b8b;   /* the accent as text on the page surface */
   --focus: #0b8b8b;
 
   --d0: #2fb560; --d0-ink: #06240f;
@@ -31,6 +32,7 @@
     --line: #26374c;
     --accent: #3cc9c2;
     --accent-ink: #05201f;
+    --accent-text: #3cc9c2;
     --focus: #3cc9c2;
     --d4: #3a2a55; --d4-ink: #e6d3ff; --d4-line: #a86be8;
     color-scheme: dark;
@@ -45,6 +47,7 @@
   --line: #26374c;
   --accent: #3cc9c2;
   --accent-ink: #05201f;
+  --accent-text: #3cc9c2;
   --focus: #3cc9c2;
   --d4: #3a2a55; --d4-ink: #e6d3ff; --d4-line: #a86be8;
   color-scheme: dark;
@@ -77,6 +80,37 @@ button, select, input { font: inherit; color: inherit; }
 }
 .nav a:hover { border-color: var(--muted); color: var(--ink); }
 .nav a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+/* settings pop-out, at the right end of the page switcher */
+.nav .settings { position: relative; margin-left: auto; }
+.sbtn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-weight: 500; cursor: pointer;
+}
+.sbtn:hover, .settings.open .sbtn { border-color: var(--muted); color: var(--ink); }
+.sbtn svg { flex: none; }
+.sbtn .chev { transition: transform 0.15s; }
+.settings.open .sbtn .chev { transform: rotate(180deg); }
+.spanel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: min(300px, calc(100vw - 32px));
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); display: flex; flex-direction: column; gap: 14px;
+}
+.spanel h2 { font-size: 16px; font-weight: 700; }
+.slabel { font-size: 13px; font-weight: 600; color: var(--muted); }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.swatch { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.scustom { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.scustom label { flex: 1; font-size: 14px; }
+.scustom input[type="color"] {
+  appearance: none; -webkit-appearance: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+  background: none; cursor: pointer; box-shadow: 0 0 0 1px var(--line);
+}
+.scustom input[type="color"].on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.scustom input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.scustom input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.scustom input[type="color"]::-moz-color-swatch { border: 0; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .sbtn .chev { transition: none; } }
 .head h1 { font-size: clamp(26px, 5vw, 36px); font-weight: 700; letter-spacing: -0.01em; }
 .head p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
 
@@ -114,7 +148,7 @@ button, select, input { font: inherit; color: inherit; }
 /* results bar */
 .bar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; }
 .count { font-family: var(--font-display); font-size: 18px; font-weight: 500; margin: 0; min-width: 0; }
-.count b { font-weight: 700; color: var(--accent); }
+.count b { font-weight: 700; color: var(--accent-text); }
 /* Search on the left, sort and order on its right. A two-column grid (not wrapping flex) so they can never stack. */
 .tools { display: grid; grid-template-columns: minmax(120px, 260px) auto; gap: 8px; align-items: center; }
 .tools input, .tools select, .tools button {
@@ -206,6 +240,12 @@ button, select, input { font: inherit; color: inherit; }
   .toggle span { min-height: 44px; padding: 6px 16px; font-size: 14px; }
   .chiprow { gap: 8px; }
   .nav a { flex: 1; justify-content: center; min-height: 44px; }
+  .nav { gap: 6px; }
+  .nav .xl, .sbtn .stext { display: none; }     /* shorter labels so all four buttons share one row */
+  .nav a, .sbtn { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+  .nav a { font-size: 15px; }
+  .sbtn { gap: 4px; padding-left: 12px; padding-right: 10px; }
+  .sbtn { min-height: 44px; }
   .bar { flex-direction: column; align-items: stretch; gap: 10px; }
   /* search on the left, sort and order on its right, all on one row */
   .tools { grid-template-columns: minmax(0, 1fr) auto; width: 100%; }

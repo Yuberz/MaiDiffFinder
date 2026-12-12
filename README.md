@@ -4,6 +4,7 @@ A vibecoded tool that uses data from OtogeDB. It has two pages:
 
 - **Pair finder** (`index.html`): finds maps that 2 players have in common (difficulty wise). P1 and P2 are shown side by side on each song.
 - **Database** (`database.html`): browses every chart in OtogeDB. Filter by region, level or constant (single value or range), chart type, difficulty, game version, genre, utage tag, unlock key / NEW / buddy / long flags, BPM, note counts, chart designer and dates. Sort by date added or updated, version, title, artist, difficulty, BPM or note count. Search works with romaji, kana, kanji and English titles on both pages.
+- **Random draw** (`random.html`): the database's filters (hidden behind a Filters button) plus a floating Draw button and a song-count stepper (1 to 50). Each press picks that many different songs at random from the ones that match. It is built from the same template as the database page, see below.
 
 Both pages have three regions: **USA** (the default), **International** and **Japan**. USA is the International
 list minus the songs the USA release does not have. That list is `usa-hidden-songs.json`, kept by
@@ -67,6 +68,10 @@ override (`{"title": "...", "added": "2026-12-05"}` instead of a plain title; `u
 `fetch_intl.py` first saw the song on the official list (`first_seen` in `intl-songs.json`, recorded from the second
 fetch on), or from otoge-db itself, which always wins.
 
-`build.py` writes `index.html`, `database.html` and `jackets.webp` next to itself. The pages come from
-`template.html` and `template-database.html`; `shared.css` and `shared.js` are inlined into both, so edit those
+`build.py` writes `index.html`, `database.html`, `random.html` and `jackets.webp` next to itself. The pages come from
+`template.html` and `template-database.html` (which builds both the database and the random draw page: blocks marked `<db>` or `<rnd>` belong to one page only); `shared.css` and `shared.js` are inlined into both, so edit those
 (not the generated HTML) and rebuild. `translations.txt` holds the romaji and English titles.
+
+## Settings (accent color)
+
+The **Settings** button at the top right of every page opens a small panel where visitors can pick the accent color: eight presets, any custom color, or Reset for the default teal. The choice is saved in the browser (`localStorage` key `maimai-accent`) and shared by both pages. `accent.js` holds the color logic. It is inlined into the `<head>` by `build.py`, so the saved color applies before the page paints, and it adjusts light and dark mode shades so text stays readable (contrast of at least 4.5:1) whichever color is picked.
