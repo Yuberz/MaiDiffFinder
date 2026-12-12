@@ -168,16 +168,29 @@ def collect(user_id: str, user_agent: str, fetch=fetch_page, pause: float = 0.5)
 def write(songs: dict, out: Path = OUT) -> None:
     if len(songs) < MIN_SONGS:
         raise RuntimeError(f"only {len(songs)} songs found (expected well over {MIN_SONGS}); keeping the existing file")
-    data = {"fetched": date.today().isoformat(), "songs": dict(sorted(songs.items()))}
-    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    old = out.read_text(encoding="utf-8") if out.exists() else ""
-    # keep the file byte-identical when nothing but the date changed, so the nightly job does not commit noise
+    today = date.today().isoformat()
+    # first_seen: the day a song first showed up on the official list. It only starts once there is an earlier list
+    # to compare with, so songs that were already there are never mislabelled as new. build.py uses it as the
+    # International "date added" of songs otoge-db has no date for (only the sort order uses it).
     try:
-        if json.loads(old)["songs"] == data["songs"]:
-            log(f"{len(songs)} songs, unchanged since the last fetch")
-            return
+        old_data = json.loads(out.read_text(encoding="utf-8"))
+        old_songs, seen = set(old_data["songs"]), dict(old_data.get("first_seen") or {})
     except Exception:
-        pass
+        old_data, old_songs, seen = {}, None, {}
+    if old_songs is not None:
+        for title in songs:
+            if title not in old_songs and title not in seen:
+                seen[title] = today
+                log(f"new on the official list: {title}")
+    seen = {t: d for t, d in sorted(seen.items()) if t in songs}
+    data = {"fetched": today, "songs": dict(sorted(songs.items()))}
+    if seen:
+        data["first_seen"] = seen
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    # keep the file byte-identical when nothing but the date changed, so the nightly job does not commit noise
+    if old_songs is not None and old_data["songs"] == data["songs"] and (old_data.get("first_seen") or {}) == seen:
+        log(f"{len(songs)} songs, unchanged since the last fetch")
+        return
     out.write_text(text, encoding="utf-8")
     log(f"{len(songs)} songs written to {out.name}")
 

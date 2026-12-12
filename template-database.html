@@ -362,8 +362,8 @@ function findSongs(songs, f, match) {
 
 // Sort keys. Songs with no value for the key always go last, whichever way the list runs.
 const SORTS = {
-  added:    { label: "Date added",       desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => m.s.d[f.ri ? 1 : 0] || null },
-  updated:  { label: "Date updated",     desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => m.s.d[f.ri ? 3 : 2] || null },
+  added:    { label: "Date added",       desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => (f.ri ? m.s.d[1] || m.s.d[0] : m.s.d[0]) || null },
+  updated:  { label: "Date updated",     desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => (f.ri ? m.s.d[3] || m.s.d[2] : m.s.d[2]) || null },
   version:  { label: "Game version",     desc: true,  dir: ["Newest first", "Oldest first"],   key: (m, f) => (f.ri && m.s.oi != null ? m.s.oi : m.s.o) },
   title:    { label: "Title",            desc: false, dir: ["Z to A", "A to Z"],               key: (m) => m.s.t, text: true },
   artist:   { label: "Artist",           desc: false, dir: ["Z to A", "A to Z"],               key: (m) => m.s.a, text: true },
@@ -571,7 +571,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
       ["Genre", esc(DATA.genres[s.g])],
       ...(s.oi != null ? [["Version (Japan)", esc(versionName(s.o))], ["Version (International)", esc(versionName(s.oi))]] : [["Version", esc(versionName(s.o))]]),
       ["BPM", esc(s.b || "?")],
-      ["Added (Japan)", fmtDate(s.d[0]) || "&ndash;"], ["Added (International)", fmtDate(s.d[1]) || "&ndash;"],
+      ["Added (Japan)", fmtDate(s.d[0]) || "&ndash;"], ["Added (International)", fmtDate(s.d[1]) || "not recorded"],
       s.d[2] || s.d[3] ? ["Updated (Japan)", fmtDate(s.d[2]) || "&ndash;"] : null,
       s.d[2] || s.d[3] ? ["Updated (International)", fmtDate(s.d[3]) || "&ndash;"] : null,
       s.d[4] ? ["Release", fmtDate(s.d[4])] : null,

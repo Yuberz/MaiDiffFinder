@@ -54,6 +54,12 @@ Song data is layered, newest wins:
    neither source has caught up on (they appear on International and USA with their Japan levels), or in
    `remove_intl` to drop one. Delete a title once the sources list it. `build.py` prints what it added.
 
+**International dates.** Songs added this way have no International "date added" in otoge-db, which only matters
+for sorting (the database's default sort is Date added). Until a date is known they sort by their Japan date. A date
+comes from, in order: your override (`{"title": "...", "added": "2026-12-05"}` instead of a plain title, `updated` is
+optional), or the day `fetch_intl.py` first saw the song on the official list (`first_seen` in `intl-songs.json`,
+recorded automatically from the second fetch on). Once otoge-db has a real date it wins.
+
 `build.py` writes `index.html`, `database.html` and `jackets.webp` next to itself. The pages come from
 `template.html` and `template-database.html`; `shared.css` and `shared.js` are inlined into both, so edit those
 (not the generated HTML) and rebuild. `translations.txt` holds the romaji and English titles.
