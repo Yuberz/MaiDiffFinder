@@ -293,6 +293,10 @@
           <select class="field" id="fNew"></select>
         </div>
         <div class="fgroup">
+          <span class="flabel" id="favLabel">Favorites</span>
+          <div class="chiprow"><label class="toggle"><input type="checkbox" id="tFav" aria-labelledby="favLabel"><span>Favorites only</span></label></div>
+        </div>
+        <div class="fgroup">
           <label class="flabel" for="fBuddy">Buddy (2 player) chart</label>
           <select class="field tri" id="fBuddy" data-flag="buddy"></select>
         </div>
@@ -457,6 +461,7 @@ function songOk(s, f) {
   const vi = f.ri ? s.vii : s.vi;
   if (f.vOff.has(vi) || f.gOff.has(s.g)) return false;
   if (f.newMode !== "any" && ((vi >= f.newFrom) !== (f.newMode === "new"))) return false;
+  if (f.favOnly && !Favs.has(s.t, s.a)) return false;
   if (f.utag && !(s.u && s.u[0] === f.utag)) return false;
   for (const [mode, bits] of f.flags) if (mode !== "any" && (mode === "yes") !== !!(s.f & bits)) return false;
   if (f.bpmLo != null || f.bpmHi != null) {
@@ -543,7 +548,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     region: "usa", removed: "hide",
     mode: "any", span: "single", lv: { lo: "13", hi: "13" }, cv: { lo: 13, hi: 13 },
     std: true, dx: true, utage: true, slots: [true, true, true, true, true],
-    vOff: [], gOff: [], utag: "", key: "any", isnew: "any", buddy: "any", long: "any",
+    vOff: [], gOff: [], utag: "", key: "any", isnew: "any", buddy: "any", long: "any", favOnly: false,
     bpmLo: "", bpmHi: "", nkind: 0, nLo: "", nHi: "", designer: "", dkind: "added", dFrom: "", dTo: "",
     sort: "added", desc: true, q: "", draws: 4, append: false, fold: false,
   });
@@ -561,6 +566,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   if (!SORTS[state.sort]) { state.sort = D.sort; state.desc = D.desc; }
   if (typeof state.desc !== "boolean") state.desc = !!SORTS[state.sort].desc;
   if (!["any", "new", "old"].includes(state.isnew)) state.isnew = "any";
+  state.favOnly = state.favOnly === true;
   if (!REGIONS[state.region]) state.region = D.region;
   for (const k of ["lv"]) if (!state[k] || !levels.includes(state[k].lo) || !levels.includes(state[k].hi)) state[k] = D[k];
   if (!state.cv || !(state.cv.lo <= state.cv.hi)) state.cv = D.cv;
@@ -600,7 +606,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     const { ri, bit } = REGIONS[state.region];
     const r = active();
     const f = {
-      ri, bit, region: state.region, removed: state.removed, newMode: state.isnew, newFrom: newFrom[state.region], seed, vOff: new Set(state.vOff), gOff: new Set(state.gOff), utag: state.utag,
+      ri, bit, region: state.region, removed: state.removed, newMode: state.isnew, favOnly: state.favOnly, newFrom: newFrom[state.region], seed, vOff: new Set(state.vOff), gOff: new Set(state.gOff), utag: state.utag,
       types: [state.std, state.dx, state.utage], slots: state.slots, mode: state.mode,
       lo: state.mode === "level" ? levelValue(r.lo) : r.lo, hi: state.mode === "level" ? levelValue(r.hi) : r.hi,
       nkind: state.nkind, nLo: num(state.nLo), nHi: num(state.nHi), des: state.designer.trim().toLowerCase(),
@@ -619,7 +625,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     return [
       state.removed !== "hide", state.mode !== "any",
       !(state.std && state.dx && state.utage), state.slots.some((s) => !s), state.vOff.length > 0, state.gOff.length > 0, !!state.utag,
-      state.key !== "any", state.isnew !== "any", state.buddy !== "any", state.long !== "any",
+      state.key !== "any", state.isnew !== "any", state.favOnly, state.buddy !== "any", state.long !== "any",
       f.bpmLo != null || f.bpmHi != null, f.notesOn, !!f.des, f.dFrom != null || f.dTo != null,
     ].filter(Boolean).length;
   }
@@ -645,6 +651,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     }
     $("fNew").innerHTML = `<option value="any">Any</option><option value="new">New (${esc(newNames(state.region))})</option><option value="old">Old (all other versions)</option>`;
     $("fNew").value = state.isnew;
+    $("tFav").checked = state.favOnly;
     const vOn = usedVersions.filter((i) => !state.vOff.includes(i));
     $("vsum").textContent = vOn.length === usedVersions.length ? "All versions" : !vOn.length ? "None selected" :
       vOn.length <= 2 ? vOn.map((i) => DATA.versions[i]).join(", ") : `${vOn.length} of ${usedVersions.length} versions`;
@@ -744,7 +751,9 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     $("more").textContent = `Show more (${current.length - shown} left)`;
     const empty = $("empty");
     empty.hidden = current.length > 0;
-    if (!current.length) empty.innerHTML = `<strong>No songs match</strong>${state.q.trim() ? "Try a different search, or " : "Try "}loosening a filter.`;
+    if (!current.length) empty.innerHTML = state.favOnly && !Favs.size
+      ? "<strong>No favorites yet</strong>Tap the star on a song to add it, or turn off Favorites only."
+      : `<strong>No songs match</strong>${state.q.trim() ? "Try a different search, or " : "Try "}loosening a filter.`;
     const n = activeFilters();
     $("fcount").textContent = n ? `· ${n} active` : "";
     $("apply").textContent = `Show ${current.length} ${current.length === 1 ? "song" : "songs"}`;
@@ -759,7 +768,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   function paintDrawn(freshFrom = Infinity) {
     const empty = $("empty");
     $("grid").innerHTML = drawn.map((m, i) => card(m, m.df).replace('<article class="song', i >= freshFrom ? '<article class="song fresh' : '<article class="song')).join("");
-    if (!current.length) { empty.hidden = false; empty.innerHTML = "<strong>No songs match</strong>Open Filters and loosen something."; }
+    if (!current.length) { empty.hidden = false; empty.innerHTML = state.favOnly && !Favs.size ? "<strong>No favorites yet</strong>Tap the star on a song in the database or pair finder, or turn off Favorites only." : "<strong>No songs match</strong>Open Filters and loosen something."; }
     else if (!drawn.length) { empty.hidden = false; empty.innerHTML = `<strong>Ready to draw</strong>Pick how many songs, then press ${esc(DRAW_LABEL)}. Open Filters to narrow the pool first.`; }
     else empty.hidden = true;
   }
@@ -862,6 +871,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   $("utag").addEventListener("change", (e) => { state.utag = e.target.value; update(); });
   document.querySelectorAll("select.tri").forEach((el) => el.addEventListener("change", (e) => { state[el.dataset.flag] = e.target.value; update(); }));
   $("fNew").addEventListener("change", (e) => { state.isnew = e.target.value; update(); });
+  $("tFav").addEventListener("change", (e) => { state.favOnly = e.target.checked; update(); });
   for (const id of ["bpmLo", "bpmHi", "nLo", "nHi", "designer", "dFrom", "dTo"]) {
     $(id).addEventListener("input", (e) => { state[id] = e.target.value; shown = PAGE; save(); render(); });
   }
