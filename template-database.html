@@ -74,24 +74,32 @@
 @media (min-width: 721px) {
   .fsec > summary { cursor: default; pointer-events: none; }
 }
-/*<rnd>*/
-/* Random draw: the filters stay behind the Filters button at every width (the database only does that on a phone). */
+/* A favorite is picked out with a soft outline in the accent color (the pair finder puts favorites first instead). */
+.song.is-fav {
+  border-color: color-mix(in srgb, var(--accent-text) 60%, var(--line));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-text) 35%, transparent), 0 2px 14px -4px color-mix(in srgb, var(--accent-text) 45%, transparent);
+}
+/* Folded filters: a Filters button opens them as a drop-down. A phone always works like this, the random draw page does at every
+   width, and on the database page the "Collapse filters" button turns it on for a wide screen too. */
 @media (min-width: 721px) {
-  .rnd .fbtn {
+  .fold .fbtn {
     display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; border-radius: 12px;
     border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 16px; cursor: pointer; width: 100%;
   }
-  .rnd .fbtn small { font-weight: 500; color: var(--accent-text); font-size: 14px; }
-  .rnd .fbtn::after { content: ""; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); margin-top: -4px; }
-  .rnd .fbtn[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 4px; }
-  .rnd .panel { display: none; margin-top: 10px; }
-  .rnd .panel.open { display: flex; }
-  .rnd .fsec > summary { min-height: 44px; cursor: pointer; pointer-events: auto; }
-  .rnd .fsec > summary::after { content: ""; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; }
-  .rnd .fsec[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
-  .rnd .actions .apply { display: block; }
+  .fold .fbtn small { font-weight: 500; color: var(--accent-text); font-size: 14px; }
+  .fold .fbtn::after { content: ""; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); margin-top: -4px; }
+  .fold .fbtn[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 4px; }
+  .fold .panel { display: none; margin-top: 10px; }
+  .fold .panel.open { display: flex; }
+  .fold .fsec > summary { min-height: 44px; cursor: pointer; pointer-events: auto; }
+  .fold .fsec > summary::after { content: ""; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; }
+  .fold .fsec[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  .fold .actions .apply { display: block; }
 }
-@media (max-width: 720px) { .rnd .panel.open { margin-top: 10px; } }
+@media (max-width: 720px) { .fold .panel.open { margin-top: 10px; } }
+.foldrow { display: flex; justify-content: flex-end; margin-bottom: -6px; }
+@media (max-width: 720px) { .foldrow { display: none; } }
+/*<rnd>*/
 .rnd .bar { margin-top: 16px; }
 /* The draw controls: a small pill that follows the bottom of the screen, so a new draw never needs a scroll back up. */
 .drawbar {
@@ -114,6 +122,34 @@
   background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 17px; cursor: pointer; white-space: nowrap;
 }
 .drawbtn:disabled { opacity: 0.45; cursor: not-allowed; }
+.modebtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.modebtn svg { width: 20px; height: 20px; }
+.modebtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.rnd .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.clearbtn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.clearbtn:hover { border-color: var(--d2); color: var(--d2); }
+.clearbtn svg { width: 18px; height: 18px; }
+.clearbtn[hidden] { display: none; }
+.dlg { border: 1px solid var(--line); border-radius: 16px; padding: 22px; background: var(--surface); color: var(--ink); width: min(380px, calc(100vw - 32px)); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3); }
+.dlg::backdrop { background: rgba(0, 0, 0, 0.5); }
+.dlg h2 { font-size: 18px; margin-bottom: 8px; }
+.dlg p { color: var(--muted); margin-bottom: 18px; }
+.dlgbtns { display: flex; justify-content: flex-end; gap: 10px; }
+.dbtn { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; }
+.dbtn.danger { background: var(--d2); border-color: var(--d2); color: #fff; }
+@media (max-width: 720px) { .modebtn .mlabel { display: none; } .modebtn { padding: 0 10px; } }
+@media (max-width: 360px) {
+  .drawbar { gap: 6px; padding-left: 6px; }
+  .stepper button { width: 34px; }
+  .stepper input { width: 38px; }
+  .drawbtn { padding: 0 16px; }
+}
 .drawbtn svg { width: 22px; height: 22px; }
 .song.fresh { animation: pop 0.25s ease-out both; }
 @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -148,7 +184,7 @@
 /*__ACCENT_JS__*/
 </script>
 </head>
-<!--<db>--><body><!--</db>--><!--<rnd>--><body class="rnd"><!--</rnd>-->
+<!--<db>--><body><!--</db>--><!--<rnd>--><body class="rnd fold"><!--</rnd>-->
 <div class="wrap">
   <nav class="nav" aria-label="Pages">
     <a href="index.html" aria-label="Pair finder">Pair<span class="xl">&nbsp;finder</span></a>
@@ -167,6 +203,7 @@
   <button class="fbtn" id="fbtn" type="button" aria-expanded="false" aria-controls="panel"><span>Filters <small id="fcount"></small></span></button>
 
   <section class="panel" id="panel" aria-label="Filters">
+    <!--<db>--><div class="foldrow"><button type="button" class="mini" id="foldBtn"></button></div><!--</db>-->
     <details class="fsec" open>
       <summary>Region</summary>
       <div class="fbody">
@@ -314,7 +351,10 @@
 
   <!--<rnd>-->
   <section aria-live="polite" id="results">
-    <div class="bar"><p class="count" id="count"></p></div>
+    <div class="bar">
+      <p class="count" id="count"></p>
+      <button type="button" class="clearbtn" id="clearAll" hidden></button>
+    </div>
   </section>
 
   <section>
@@ -328,8 +368,20 @@
       <input id="nDraw" type="number" inputmode="numeric" min="1" max="50" aria-label="How many songs to draw">
       <button type="button" id="nInc" aria-label="Draw more songs">+</button>
     </div>
+    <button type="button" class="modebtn" id="appendBtn" aria-pressed="false"></button>
     <button type="button" class="drawbtn" id="draw"></button>
   </div>
+
+  <dialog class="dlg" id="clearDlg" aria-labelledby="clearTitle">
+    <form method="dialog">
+      <h2 id="clearTitle">Clear all drawn songs?</h2>
+      <p id="clearText"></p>
+      <div class="dlgbtns">
+        <button type="submit" value="cancel" class="dbtn" autofocus>Cancel</button>
+        <button type="submit" value="ok" class="dbtn danger">Clear all</button>
+      </div>
+    </form>
+  </dialog>
   <!--</rnd>-->
 
   <!--<db>-->
@@ -493,7 +545,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     std: true, dx: true, utage: true, slots: [true, true, true, true, true],
     vOff: [], gOff: [], utag: "", key: "any", isnew: "any", buddy: "any", long: "any",
     bpmLo: "", bpmHi: "", nkind: 0, nLo: "", nHi: "", designer: "", dkind: "added", dFrom: "", dTo: "",
-    sort: "added", desc: true, q: "", draws: 4,
+    sort: "added", desc: true, q: "", draws: 4, append: false, fold: false,
   });
   let seed = Math.floor(Math.random() * 4294967296);   // for the Random sort; Shuffle picks a new one
   const state = defaults();
@@ -517,6 +569,8 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   if (state.utag && !utageTags[state.utag]) state.utag = "";
   if (!NOTE_KINDS[state.nkind]) state.nkind = 0;
   state.draws = clampDraws(state.draws, D.draws);
+  state.append = state.append === true;
+  state.fold = state.fold === true;
 
   // ---- build the static controls ----
   const levelOpts = levels.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
@@ -605,7 +659,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     $("designer").value = state.designer; $("dkind").value = state.dkind; $("dFrom").value = state.dFrom; $("dTo").value = state.dTo;
     /*<db>*/$("sort").value = state.sort;
     paintSortButton($("dir"), SORTS[state.sort], state.desc);/*</db>*/
-    /*<rnd>*/$("nDraw").value = state.draws;/*</rnd>*/
+    /*<rnd>*/$("nDraw").value = state.draws; paintMode();/*</rnd>*/
   }
 
   // ---- cards ----
@@ -632,7 +686,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
       f.region === "intl" && !(s.p & 4) ? badge("Not in USA") : "",
       gone ? badge(`Removed ${gone > 1 ? fmtDate(gone) : ""}`, "warn") : "",
     ].join("");
-    return `<article class="song">
+    return `<article class="song${favClass(s)}">${favButton(s)}
       <div class="top">${jacketHTML(s, DATA.atlas)}<div class="meta">${titleHTML(s)}<p class="artist">${esc(s.a)}</p><p class="sub">${esc(DATA.genres[s.g])} &middot; BPM ${esc(s.b || "?")} &middot; ${esc(versionName(ver(s, f.ri)))}</p>${badges ? `<div class="badges">${badges}</div>` : ""}</div></div>
       <div class="charts">${rows}</div>
       <details class="info" data-i="${m.i}"><summary>Details</summary><div class="infobody"></div></details>
@@ -698,31 +752,61 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   }/*</db>*/
   /*<rnd>*/
   // ---- random draw ----
-  let drawn = [], drawnF = null, drawnFresh = false;
+  let drawn = [];   // the songs on screen; each entry remembers the filters it was drawn under (m.df) so its chips still read right
   const randInt = (n) => Math.floor((crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296) * n);
   const songWord = (n) => (n === 1 ? "song" : "songs");
-  function paintDrawn() {
+  // freshFrom: index of the first newly drawn card (those fade in); later renders pass nothing.
+  function paintDrawn(freshFrom = Infinity) {
     const empty = $("empty");
-    $("grid").innerHTML = drawn.map((m) => card(m, drawnF).replace('class="song"', drawnFresh ? 'class="song fresh"' : 'class="song"')).join("");
+    $("grid").innerHTML = drawn.map((m, i) => card(m, m.df).replace('<article class="song', i >= freshFrom ? '<article class="song fresh' : '<article class="song')).join("");
     if (!current.length) { empty.hidden = false; empty.innerHTML = "<strong>No songs match</strong>Open Filters and loosen something."; }
     else if (!drawn.length) { empty.hidden = false; empty.innerHTML = `<strong>Ready to draw</strong>Pick how many songs, then press ${esc(DRAW_LABEL)}. Open Filters to narrow the pool first.`; }
     else empty.hidden = true;
   }
   const DRAW_LABEL = "Draw";
+  // Songs that can still be drawn: everything in the pool, minus what is already on screen when adding to the list.
+  const drawable = () => {
+    if (!state.append || !drawn.length) return current.slice();
+    const seen = new Set(drawn.map((m) => m.s));
+    return current.filter((m) => !seen.has(m.s));
+  };
   function draw() {
     if (!filters) run();
-    const pool = current.slice(), n = Math.min(state.draws, pool.length);
+    const pool = drawable(), n = Math.min(state.draws, pool.length);
+    if (!n) return;
     for (let i = 0; i < n; i++) { const j = i + randInt(pool.length - i); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    drawn = pool.slice(0, n); drawn.forEach((m, i) => { m.i = i; });
-    drawnF = filters; drawnFresh = true;
-    paintDrawn(); paintCount();
-    const g = $("results").getBoundingClientRect();
-    if (g.top < 0 || g.top > window.innerHeight * 0.6) $("results").scrollIntoView({ block: "start", behavior: "smooth" });
+    const picked = pool.slice(0, n);
+    picked.forEach((m) => { m.df = filters; });
+    const first = state.append ? drawn.length : 0;
+    drawn = state.append ? drawn.concat(picked) : picked;
+    drawn.forEach((m, i) => { m.i = i; });
+    paintDrawn(first); render();
+    const target = $("grid").children[first];
+    if (target) {
+      const top = target.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.6) target.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+  }
+  function paintMode() {
+    const b = $("appendBtn"), on = state.append;
+    b.setAttribute("aria-pressed", String(on));
+    b.innerHTML = `${on ? ICONS.plus : ICONS.swap}<span class="mlabel">${on ? "Add" : "Replace"}</span>`;
+    const label = on ? "Adding: each draw is added to the songs already drawn. Press to replace them instead." : "Replacing: each draw replaces the songs shown. Press to add to them instead.";
+    b.setAttribute("aria-label", label); b.title = label;
+  }
+  function clearDrawn() {
+    drawn = []; paintDrawn(); render(); $("draw").focus();
   }
   function paintCount() {
     const f = filters;
+    let extra = "";
+    if (drawn.length && state.append) extra = `${drawn.length} drawn${current.length && !drawable().length ? ", every matching song" : ""}`;
+    else if (drawn.length) extra = `drew ${drawn.length}${drawn.length < state.draws ? ", all of them" : ""}`;
     $("count").innerHTML = `<b>${current.length}</b> ${songWord(current.length)} match` +
-      (drawn.length ? ` <span style="color:var(--muted);font-weight:400;font-size:14px">&middot; drew ${drawn.length}${drawn.length < state.draws ? ", all of them" : ""}</span>` : "");
+      (extra ? ` <span style="color:var(--muted);font-weight:400;font-size:14px">&middot; ${extra}</span>` : "");
+    const clear = $("clearAll"), show = state.append && drawn.length > 0;
+    clear.hidden = !show;
+    if (show) { clear.innerHTML = `${ICONS.x}<span>Clear ${drawn.length}</span>`; clear.setAttribute("aria-label", `Clear all ${drawn.length} drawn ${songWord(drawn.length)}`); }
   }
   function render() {
     run();
@@ -732,7 +816,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
     const n = activeFilters();
     $("fcount").textContent = n ? `· ${n} active` : "";
     $("apply").textContent = `Done, ${current.length} ${songWord(current.length)} match`;
-    $("draw").disabled = !current.length;
+    $("draw").disabled = !drawable().length;
     $("draw").innerHTML = `${ICONS.dice}<span>${DRAW_LABEL}</span>`;
     paintFoot(f);
   }
@@ -798,6 +882,14 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   /*</db>*/
   /*<rnd>*/
   $("draw").addEventListener("click", draw);
+  $("appendBtn").addEventListener("click", () => { state.append = !state.append; save(); paintMode(); render(); });
+  const dlg = $("clearDlg");
+  $("clearAll").addEventListener("click", () => {
+    $("clearText").textContent = `This removes all ${drawn.length} ${songWord(drawn.length)} you have drawn so far. It cannot be undone.`;
+    dlg.returnValue = ""; dlg.showModal();
+  });
+  dlg.addEventListener("close", () => { if (dlg.returnValue === "ok") clearDrawn(); });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   const setDraws = (v) => {
     const n = clampDraws(v, state.draws);
     state.draws = n; $("nDraw").value = n; save(); if (drawn.length) paintCount();
@@ -808,7 +900,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   $("nDraw").addEventListener("keydown", (e) => { if (e.key === "Enter") { setDraws(e.target.value); draw(); } });
   /*</rnd>*/
   $("reset").addEventListener("click", () => {
-    const keep = { sort: state.sort, desc: state.desc, region: state.region, q: state.q, draws: state.draws };
+    const keep = { sort: state.sort, desc: state.desc, region: state.region, q: state.q, draws: state.draws, append: state.append, fold: state.fold };
     Object.assign(state, defaults(), keep); update();
   });
   document.addEventListener("toggle", (e) => {
@@ -829,19 +921,36 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   // On a phone the filters sit behind a button, and every section but the first two starts folded.
   const panel = $("panel"), secs = [...document.querySelectorAll(".fsec")];
   // The database folds its filters away only on a phone; the random draw page always does.
-  const COMPACT = () => /*<db>*/MOBILE.matches/*</db>*//*<rnd>*/true/*</rnd>*/;
+  const COMPACT = () => MOBILE.matches || document.body.classList.contains("fold");
   const fit = () => {
     secs.forEach((d, i) => { d.open = !COMPACT() || i < 2; });
     if (!COMPACT()) { panel.classList.remove("open"); $("fbtn").setAttribute("aria-expanded", "false"); }
   };
   secs.forEach((d) => d.querySelector("summary").addEventListener("click", (e) => { if (!COMPACT()) e.preventDefault(); }));
+  const togglePanel = (open) => { panel.classList.toggle("open", open); $("fbtn").setAttribute("aria-expanded", String(open)); };
+  /*<db>*/
+  // Wide screens: the filters can be folded away behind the Filters button, like on a phone. The choice is remembered.
+  const paintFold = () => {
+    const b = $("foldBtn"), on = state.fold;
+    b.textContent = on ? "Keep filters open" : "Collapse filters";
+    b.setAttribute("aria-label", on ? "Keep the filters open instead of folding them away" : "Fold the filters away behind a Filters button");
+  };
+  const setFold = (on) => {
+    state.fold = on; document.body.classList.toggle("fold", on); save();
+    fit(); togglePanel(false); paintFold();
+    if (on) $("fbtn").focus(); else $("foldBtn").focus();
+  };
+  document.body.classList.toggle("fold", state.fold);
+  paintFold();
+  $("foldBtn").addEventListener("click", () => setFold(!state.fold));
+  /*</db>*/
   fit();
   MOBILE.addEventListener && MOBILE.addEventListener("change", fit);
-  const togglePanel = (open) => { panel.classList.toggle("open", open); $("fbtn").setAttribute("aria-expanded", String(open)); };
   $("fbtn").addEventListener("click", () => togglePanel(!panel.classList.contains("open")));
   $("apply").addEventListener("click", () => { togglePanel(false); /*<db>*/$("results").scrollIntoView({ block: "start" });/*</db>*/ });
 
   initPopovers();
+  initFavorites($("grid"));
   initSettings();
   /*<db>*/initBackToTop();/*</db>*/
   syncControls();

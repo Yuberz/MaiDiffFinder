@@ -102,6 +102,17 @@ button, select, input { font: inherit; color: inherit; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
 .scustom { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 .scustom label { flex: 1; font-size: 14px; }
+.sfav { font-size: 14px; color: var(--muted); margin: 6px 0 10px; }
+.srow { display: flex; gap: 10px; }
+.sact {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer;
+}
+.sact svg { width: 18px; height: 18px; }
+.sact:hover:not(:disabled) { border-color: var(--accent-text); color: var(--accent-text); }
+.sact:disabled { opacity: 0.45; cursor: not-allowed; }
+.smsg { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 1.2em; }
+.spanel { max-height: calc(100vh - 90px); overflow-y: auto; }
 .scustom input[type="color"] {
   appearance: none; -webkit-appearance: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
   background: none; cursor: pointer; box-shadow: 0 0 0 1px var(--line);
@@ -171,6 +182,16 @@ button, select, input { font: inherit; color: inherit; }
   background-position: calc(var(--c) * var(--j) * -1) calc(var(--r) * var(--j) * -1);
 }
 .meta { min-width: 0; flex: 1; }
+.song { position: relative; }
+.top .meta { padding-right: 26px; }          /* room for the favorite star */
+.fav {
+  position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer;
+}
+.fav svg { width: 22px; height: 22px; fill: none; }
+.fav:hover { color: var(--accent-text); }
+.fav[aria-pressed="true"] { color: var(--accent-text); }
+.fav[aria-pressed="true"] svg { fill: currentColor; }
 /* Title popover: romaji and English. Hover on a mouse, tap on a phone, focus on a keyboard. */
 .tt { position: relative; width: fit-content; max-width: 100%; }
 .tbtn {

@@ -294,7 +294,7 @@ function sortMatches(list, mode, desc, seed) {
 
   const card = ({ s, A, B }) => {
     const sortSlots = (l) => l.slice().sort((x, y) => x[0] - y[0] || x[1] - y[1]);
-    return `<article class="song">
+    return `<article class="song${favClass(s)}">${favButton(s)}
       <div class="top">${jacketHTML(s, DATA.atlas)}<div class="meta">${titleHTML(s)}<p class="artist">${esc(s.a)}</p><p class="sub">BPM ${esc(s.b)} &middot; ${esc(versionName(s.o))}</p>${s.ul ? `<div class="badges"><span class="badge">Unlockable</span></div>` : ""}</div></div>
       <div class="pairs">
         <div class="pcol"><span class="who">P1</span><span class="chips">${sortSlots(A).map(chip).join("")}</span></div>
@@ -314,7 +314,8 @@ function sortMatches(list, mode, desc, seed) {
     const all = findMatches(pool, { mode: state.mode, a: toRange("a"), b: toRange("b"), types: [state.std, state.dx] });
     const q = state.q.trim();
     const match = makeMatcher(q);
-    current = sortMatches(q ? all.filter((m) => match(m.s)) : all, state.sort, state.desc, seed);
+    // Favorites come first here (and only here); the chosen sort still orders the favorites and the rest among themselves.
+    current = favoritesFirst(sortMatches(q ? all.filter((m) => match(m.s)) : all, state.sort, state.desc, seed), (m) => m.s);
 
     const ra = rangeText("a"), rb = rangeText("b");
     $("count").innerHTML = `<b>${current.length}</b> ${current.length === 1 ? "song works" : "songs work"} for <b>${esc(ra)}</b> and <b>${esc(rb)}</b>${state.fresh === "any" ? "" : `<span style="color:var(--muted);font-weight:400;font-size:14px"> &middot; ${state.fresh} songs only</span>`}`;
@@ -380,6 +381,7 @@ function sortMatches(list, mode, desc, seed) {
   MOBILE.addEventListener && MOBILE.addEventListener("change", fitOpts);
 
   initPopovers();
+  initFavorites($("grid"));
   initSettings();
   initBackToTop();
   syncControls();

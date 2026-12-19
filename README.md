@@ -4,7 +4,7 @@ A vibecoded tool that uses data from OtogeDB. It has two pages:
 
 - **Pair finder** (`index.html`): finds maps that 2 players have in common (difficulty wise). P1 and P2 are shown side by side on each song.
 - **Database** (`database.html`): browses every chart in OtogeDB. Filter by region, level or constant (single value or range), chart type, difficulty, game version, genre, utage tag, unlock key / NEW / buddy / long flags, BPM, note counts, chart designer and dates. Sort by date added or updated, version, title, artist, difficulty, BPM or note count. Search works with romaji, kana, kanji and English titles on both pages.
-- **Random draw** (`random.html`): the database's filters (hidden behind a Filters button) plus a floating Draw button and a song-count stepper (1 to 50). Each press picks that many different songs at random from the ones that match. It is built from the same template as the database page, see below.
+- **Random draw** (`random.html`): the database's filters (hidden behind a Filters button) plus a floating Draw button and a song-count stepper (1 to 50). Each press picks that many different songs at random from the ones that match. The button beside Draw switches between replacing the songs shown and adding to them (songs already drawn are never drawn twice while adding); while adding, a Clear button removes everything after a confirmation. It is built from the same template as the database page, see below.
 
 Both pages have three regions: **USA** (the default), **International** and **Japan**. USA is the International
 list minus the songs the USA release does not have. That list is `usa-hidden-songs.json`, kept by
@@ -75,3 +75,11 @@ fetch on), or from otoge-db itself, which always wins.
 ## Settings (accent color)
 
 The **Settings** button at the top right of every page opens a small panel where visitors can pick the accent color: eight presets, any custom color, or Reset for the default teal. The choice is saved in the browser (`localStorage` key `maimai-accent`) and shared by both pages. `accent.js` holds the color logic. It is inlined into the `<head>` by `build.py`, so the saved color applies before the page paints, and it adjusts light and dark mode shades so text stays readable (contrast of at least 4.5:1) whichever color is picked.
+
+## Favorites
+
+Every song card has a star. Favorites are saved in the browser only (`localStorage` key `maimai-favorites-v1`) and shared by all three pages. A song is identified by its title and artist, so two utage charts with the same title and artist (a handful of them) count as one favorite.
+
+- **Pair finder:** favorites are listed first in the results, in the order the chosen sort gives, followed by the rest. Starring a song doesn't move its card at once, so the list doesn't jump under your finger; it moves up on the next search, sort or filter change.
+- **Database and random draw:** favorites stay where they are and get a soft outline in the accent color.
+- **Settings:** *Export* downloads `maimai-favorites.json` (readable: title and artist per song). *Import* reads such a file and adds its songs to the ones already saved; nothing is removed.

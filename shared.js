@@ -196,6 +196,16 @@ function initSettings() {
           <button type="button" class="mini" id="accReset">Reset</button>
         </div>
       </div>
+      <div>
+        <span class="slabel" id="favLbl">Favorites</span>
+        <p class="sfav" id="favCount"></p>
+        <div class="srow" role="group" aria-labelledby="favLbl">
+          <button type="button" class="sact" id="favExport">${ICONS.down}<span>Export</span></button>
+          <button type="button" class="sact" id="favImport">${ICONS.up}<span>Import</span></button>
+        </div>
+        <input type="file" id="favFile" accept=".json,application/json" hidden>
+        <p class="smsg" id="favMsg" role="status" aria-live="polite"></p>
+      </div>
     </div>`;
   host.appendChild(wrap);
 
@@ -216,6 +226,34 @@ function initSettings() {
   custom.addEventListener("input", () => { A.set(custom.value); paint(); });
   wrap.querySelector("#accReset").addEventListener("click", () => { A.set(null); paint(); });
   paint();
+
+  // Favorites: how many, and a file to carry them to another device or browser.
+  const favCount = wrap.querySelector("#favCount"), favMsg = wrap.querySelector("#favMsg"), favFile = wrap.querySelector("#favFile");
+  const paintFavs = () => {
+    const n = Favs.size;
+    favCount.textContent = n ? `${n} favorite ${n === 1 ? "song" : "songs"}, saved on this device.` : "No favorites yet. Tap the star on a song to add one.";
+    wrap.querySelector("#favExport").disabled = !n;
+  };
+  const say = (m) => { favMsg.textContent = m; };
+  Favs.onChange(paintFavs); paintFavs();
+  wrap.querySelector("#favExport").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(Favs.exportData(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "maimai-favorites.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    say(`Exported ${Favs.size} ${Favs.size === 1 ? "song" : "songs"}.`);
+  });
+  wrap.querySelector("#favImport").addEventListener("click", () => { favFile.value = ""; favFile.click(); });
+  favFile.addEventListener("change", async () => {
+    const f = favFile.files && favFile.files[0];
+    if (!f) return;
+    if (f.size > 2 * 1024 * 1024) { say("That file is too big to be a favorites list."); return; }
+    let r = null;
+    try { r = Favs.importData(JSON.parse(await f.text())); } catch (e) { r = null; }
+    if (!r) { say("That file is not a favorites list from this site."); return; }
+    say(`Imported ${r.added} new ${r.added === 1 ? "song" : "songs"}` + (r.known ? `, ${r.known} already saved` : "") + (r.skipped ? `, ${r.skipped} skipped` : "") + ". Existing favorites were kept.");
+  });
 }
 
 // Floating "back to top" button for long result lists on a phone.
@@ -234,9 +272,92 @@ const SVG = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" 
 const ICONS = {
   down: SVG('<path d="M12 5v14M6 13l6 6 6-6"/>'),
   up: SVG('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+  star: SVG('<path d="M12 3.6l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17.4l-5.38 2.85 1.03-6L3.3 10l6-.9z"/>'),
+  swap: SVG('<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>'),
+  plus: SVG('<path d="M12 5v14M5 12h14"/>'),
+  x: SVG('<path d="M6 6l12 12M18 6L6 18"/>'),
   dice: SVG('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/>'),
   shuffle: SVG('<path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 3.6c1.1 1.7 2.3 2.7 4.3 2.7H21M3 17h3.5c2 0 3.2-1 4.3-2.7M13.2 8.7c1.1-1.7 2.3-2.7 4.3-2.7H21M18 3l3 3-3 3M18 15l3 3-3 3"/>'),
 };
+// ---- favorites ----------------------------------------------------------------------------------------------
+// Saved in this browser only (localStorage), shared by all three pages. A song is identified by its title and
+// artist, which are the same on every page and in every region, and survive a rebuild of the data.
+const Favs = (() => {
+  const KEY = "maimai-favorites-v1", LIMIT = 5000, MAXLEN = 300;
+  const keyOf = (t, a) => `${t}\u0001${a}`;
+  const map = new Map();                    // key -> [title, artist], in the order they were added
+  const listeners = [];
+  const clean = (v) => (typeof v === "string" ? v.slice(0, MAXLEN) : null);
+  const load = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || "[]");
+      map.clear();
+      if (Array.isArray(raw)) for (const e of raw) { const t = clean(e && e[0]), a = clean(e && e[1]); if (t !== null && a !== null) map.set(keyOf(t, a), [t, a]); }
+    } catch (e) {}
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...map.values()])); } catch (e) {} };
+  const fire = () => listeners.forEach((f) => f());
+  load();
+  // Another tab changed them.
+  window.addEventListener("storage", (e) => { if (e.key === KEY) { load(); fire(); } });
+  return {
+    has: (t, a) => map.has(keyOf(t, a)),
+    toggle(t, a) {
+      const k = keyOf(t, a), on = !map.has(k);
+      if (on) map.set(k, [t, a]); else map.delete(k);
+      save(); fire(); return on;
+    },
+    get size() { return map.size; },
+    onChange: (f) => listeners.push(f),
+    // The file people can keep: readable, and not tied to this program's internal numbering.
+    exportData: () => ({ app: "maimai-pair-finder", type: "favorites", version: 1, exported: new Date().toISOString(),
+                         favorites: [...map.values()].map(([t, a]) => ({ title: t, artist: a })) }),
+    // Merge a parsed file in. Returns { added, known, skipped } or null when the file is not a favorites list.
+    importData(data) {
+      const list = Array.isArray(data) ? data : data && Array.isArray(data.favorites) ? data.favorites : null;
+      if (!list) return null;
+      let added = 0, known = 0, skipped = 0;
+      for (const e of list.slice(0, LIMIT)) {
+        const t = clean(e && (Array.isArray(e) ? e[0] : e.title)), a = clean(e && (Array.isArray(e) ? e[1] : e.artist));
+        if (t === null || a === null || !t) { skipped++; continue; }
+        const k = keyOf(t, a);
+        if (map.has(k)) known++; else if (map.size < LIMIT) { map.set(k, [t, a]); added++; } else skipped++;
+      }
+      if (added) { save(); fire(); }
+      return { added, known, skipped: skipped + Math.max(0, list.length - LIMIT) };
+    },
+  };
+})();
+// The star button on a card, and the class that marks a favorite card.
+const favButton = (s) => {
+  const on = Favs.has(s.t, s.a);
+  return `<button type="button" class="fav" data-t="${esc(s.t)}" data-a="${esc(s.a)}" aria-pressed="${on}" aria-label="Favorite: ${esc(s.t)}" title="${on ? "Remove from favorites" : "Add to favorites"}">${ICONS.star}</button>`;
+};
+const favClass = (s) => (Favs.has(s.t, s.a) ? " is-fav" : "");
+// Songs that are favorites first, otherwise in the order they already have.
+const favoritesFirst = (list, songOf) => {
+  if (!Favs.size) return list;
+  const fav = [], rest = [];
+  for (const m of list) { const s = songOf(m); (Favs.has(s.t, s.a) ? fav : rest).push(m); }
+  return fav.concat(rest);
+};
+// Repaint every star and card on the page after a change. Cards do not move: the order only changes on the next search or sort.
+function refreshFavs() {
+  document.querySelectorAll(".fav").forEach((b) => {
+    const on = Favs.has(b.dataset.t, b.dataset.a);
+    b.setAttribute("aria-pressed", String(on));
+    b.title = on ? "Remove from favorites" : "Add to favorites";
+    const card = b.closest(".song"); if (card) card.classList.toggle("is-fav", on);
+  });
+}
+function initFavorites(root) {
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest(".fav");
+    if (b) Favs.toggle(b.dataset.t, b.dataset.a);
+  });
+  Favs.onChange(refreshFavs);
+}
+
 // spec: the SORTS entry. desc: current direction.
 function paintSortButton(btn, spec, desc) {
   const label = spec.random ? "Shuffle again" : `Sort order: ${spec.dir[desc ? 0 : 1].toLowerCase()}. Click to reverse`;
