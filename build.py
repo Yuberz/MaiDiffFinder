@@ -853,7 +853,7 @@ def main():
         for s in songs:
             s["j"] = index[s.pop("i")]
 
-    atlas = {"cols": cols, "rows": rows}
+    atlas = {"cols": cols, "rows": rows, "names": names}   # names: to fetch a full-size jacket
     versions = {"versions": [name for _, name in VERSION_NAMES], "versionStarts": [start for start, _ in VERSION_NAMES]}
     # The pair page builds its USA list from the International one in the browser (International minus these titles).
     built = build_info(src, scraped_on)

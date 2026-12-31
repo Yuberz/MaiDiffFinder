@@ -960,6 +960,7 @@ const sortSongs = (list, f, mode, desc) => sortItems(list, SORTS[mode], f, desc,
   $("apply").addEventListener("click", () => { togglePanel(false); /*<db>*/$("results").scrollIntoView({ block: "start" });/*</db>*/ });
 
   initPopovers();
+  initJackets();
   initFavorites($("grid"));
   initSettings();
   /*<db>*/initBackToTop();/*</db>*/

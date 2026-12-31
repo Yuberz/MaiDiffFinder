@@ -148,7 +148,24 @@ function newVersionRange(versionIdxs, minBatch = 10) {
 const newVersionNames = (names, r) => [r.latest, r.from].filter((v, i, a) => a.indexOf(v) === i).map((i) => names[i]).join(", ");
 
 function jacketHTML(s, atlas) {
-  return `<div class="jacket" style="--cols:${atlas.cols};--c:${s.j % atlas.cols};--r:${Math.floor(s.j / atlas.cols)}" role="img" aria-label="Jacket"></div>`;
+  return `<div class="jacket" style="--cols:${atlas.cols};--c:${s.j % atlas.cols};--r:${Math.floor(s.j / atlas.cols)}" data-full="${esc(atlas.names[s.j])}" role="img" aria-label="Jacket"></div>`;
+}
+
+// The sprite sheet can't be copied or saved one jacket at a time, so pointing at or pressing a jacket lays the
+// full-size image from otoge-db over it. The browser's own right-click / long-press menu then works on it.
+const JACKET_URL = "https://raw.githubusercontent.com/zvuc/otoge-db/main/maimai/jacket/";
+function initJackets() {
+  const load = (e) => {
+    const box = e.target.closest && e.target.closest(".jacket");
+    if (!box || box.firstChild) return;
+    const img = new Image();
+    img.alt = "";
+    img.onerror = () => img.remove();               // the thumbnail underneath stays; the next try fetches again
+    img.src = JACKET_URL + encodeURIComponent(box.dataset.full);
+    box.appendChild(img);
+  };
+  document.addEventListener("pointerover", load);
+  document.addEventListener("pointerdown", load);
 }
 
 // Titles with a romaji or English reading get a popover; plain English titles stay plain.

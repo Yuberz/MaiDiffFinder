@@ -181,6 +181,7 @@ button, select, input { font: inherit; color: inherit; }
   background-size: calc(var(--cols) * var(--j)) auto;
   background-position: calc(var(--c) * var(--j) * -1) calc(var(--r) * var(--j) * -1);
 }
+.jacket img { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .meta { min-width: 0; flex: 1; }
 .song { position: relative; }
 .top .meta { padding-right: 26px; }          /* room for the favorite star */
